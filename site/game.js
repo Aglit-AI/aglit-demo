@@ -10,12 +10,14 @@ const status = document.querySelector('#status');
 const ending = document.querySelector('#ending');
 const endTitle = document.querySelector('#end-title');
 const endSummary = document.querySelector('#end-summary');
+const record = document.querySelector('#personal-best');
 const modeButtons = document.querySelectorAll('[data-mode]');
 const again = document.querySelector('#again');
 const touchButtons = document.querySelectorAll('[data-key]');
 const lucas = new Image();
 lucas.src = './lucas-sprites.png';
 const saveKey = 'lantern-line:v1:' + location.pathname.replace(/index\.html$/, '');
+const bestKey = saveKey + ':best';
 const screenHeight = 320;
 const defaultMessage = 'Collect three sparks and reach the beacon.';
 const keys = new Map([
@@ -27,6 +29,7 @@ const keyboard = new Set();
 const pointers = new Map();
 const player = { x: 68, y: groundHeight, dx: 0, dy: 0, face: 1, grounded: true, stride: 0 };
 
+let best = savedBest();
 let mode = savedMode();
 let run = load();
 let level = currentLevel();
@@ -40,6 +43,26 @@ let frameTime = 0;
 
 function freshRun() {
   return { stage: 0, sparks: [], checkpoint: false, complete: false };
+}
+
+function savedBest() {
+  try {
+    const value = Number(localStorage.getItem(bestKey));
+    if (Number.isSafeInteger(value) && value >= 0) return value;
+  } catch {
+    // The record stays in memory when browser storage is unavailable.
+  }
+  return 0;
+}
+
+function rememberBest() {
+  if (mode !== 'endless' || run.stage <= best) return;
+  best = run.stage;
+  try {
+    localStorage.setItem(bestKey, String(best));
+  } catch {
+    // The in-memory record remains visible for this session.
+  }
 }
 
 function savedMode() {
@@ -99,6 +122,8 @@ function paintHud() {
   for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   route.textContent = level.name;
   count.textContent = `${run.sparks.length} / ${level.sparks.length}`;
+  record.hidden = mode !== 'endless';
+  if (mode === 'endless') record.textContent = `Best: ${best} ${best === 1 ? 'route' : 'routes'}`;
   ending.hidden = !run.complete;
   if (run.complete) {
     endTitle.textContent = mode === 'endless' ? 'Run ended.' : 'Both beacons are lit.';
@@ -133,6 +158,7 @@ function respawn() {
 
 function enterRoute(message) {
   level = currentLevel();
+  rememberBest();
   surfaces = [
     ...level.ground.map(([x, width]) => [x, groundHeight, width]),
     ...level.ledges,

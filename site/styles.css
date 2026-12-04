@@ -22,7 +22,8 @@ button:focus-visible, canvas:focus-visible { outline: 3px solid #b3e4f4; outline
 h1, h2 { font: normal clamp(3rem, 8vw, 5.45rem)/.94 Georgia, serif; letter-spacing: -.065em; margin: 0; }
 .quiet, .controls button, .action { min-height: 44px; padding: 7px 15px; border: 1px solid #7186a0; border-radius: 5px; background: #304b61; color: var(--cream); font-weight: bold; }
 .quiet:hover, .controls button:hover { background: #415e79; }
-.run-modes { display: flex; gap: 8px; margin-bottom: 10px; }
+.run-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+#personal-best { margin: 0 0 0 auto; color: var(--soft); font-size: .8rem; }
 .run-modes button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #222c36; }
 .game { border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
 .hud { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 15px; }
