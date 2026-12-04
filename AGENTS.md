@@ -7,7 +7,7 @@ Lantern Line is an original browser platformer and a public Aglit walkthrough. A
 - `site/index.html` and `site/styles.css` define the interface. `site/game.js` handles movement, collisions, browser saves, and input.
 - `site/levels.js` defines the routes, platforms, sparks, checkpoints, and beacons. `site/art.js` draws the scenery and animates the full-body Lucas sprites in `site/lucas-sprites.png`. The sheet packs one idle frame, eight walk frames, and three jump frames from Aglit’s Lucas pixel art into 64 px cells.
 - `.aglit/repo.yaml` sets `main` as the review base and `dev-swarm` as the integration branch. `.aglit/wiki/` supplies the Aglit Wiki tab.
-- The [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) defines build, staging, and approval-gated production. Run it from an authorized device in the Production Demo Team. `scripts/release.mjs` packages and publishes the static game.
+- The [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) defines build, staging, and approval-gated production. Run it from an authorized device in the Production Demo Team. The separate Dev pipeline on `dev-swarm` publishes only the public Dev URL. `scripts/release.mjs` packages and publishes the static game.
 
 Open the registered project from the Aglit project picker. Edit the shared folder and run Git on the source computer. See [project setup](.aglit/wiki/setup.md).
 
@@ -28,7 +28,7 @@ Open the registered project from the Aglit project picker. Edit the shared folde
      Move the first spark and verify it with keyboard and touch controls.
    ```
 
-4. Review the diff and attach fresh proof to the Aglit task. After merge, check the staging URL and run receipt against the candidate commit. Ask an authorized human to approve that exact commit for production.
+4. Confirm the [Dev preview](.aglit/wiki/dev-preview.md) reports your branch commit, then review the diff and attach fresh proof to the Aglit task. After merge, check the staging URL and run receipt against the candidate commit. Ask an authorized human to approve that exact commit for production.
 
 ## Keep the public project safe
 

@@ -16,7 +16,8 @@ Open [localhost:4173](http://127.0.0.1:4173). Move with the arrow keys or A and 
 
 Read [AGENTS.md](AGENTS.md) before editing. The [demo walkthrough](.aglit/wiki/index.md) covers project sync, Review, Wiki, Pipelines, and device control. Use the [device walkthrough](.aglit/wiki/devices.md) to play the same candidate on desktop, iPhone, and Android.
 
+- [Dev](https://aglit-ai.github.io/aglit-demo/dev/) follows the `dev-swarm` integration branch after its Aglit pipeline publishes.
 - [Staging](https://aglit-ai.github.io/aglit-demo/staging/) shows the candidate for review.
 - [Production](https://aglit-ai.github.io/aglit-demo/) shows the approved release.
 
-Register the [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) on an authorized device in the Production Demo Team. Each Pages URL has its own browser save.
+Register the [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) on an authorized device in the Production Demo Team. Each Pages URL has its own browser save. The [Dev preview guide](.aglit/wiki/dev-preview.md) covers branch updates and local preview.

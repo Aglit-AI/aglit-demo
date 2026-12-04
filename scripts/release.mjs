@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 
 const publicRepo = 'git@github.com:Aglit-AI/aglit-demo.git';
@@ -39,15 +39,43 @@ function manifest(channel, commit) {
   return JSON.stringify({ channel, commit, assets: assetNames }) + '\n';
 }
 
+function channelDirectory(channel) {
+  return channel === 'dev' || channel === 'staging' ? channel + '/' : '';
+}
+
+function outputFiles(channel, commit, assets) {
+  const files = new Map(assets);
+  if (channel === 'dev') {
+    const version = `assets/${commit}/`;
+    const html = assets.get('index.html').toString('utf8');
+    const marker = '<meta name="dev-commit" content="">';
+    if (!html.includes(marker)) throw Error('Missing Dev build marker in index.html.');
+    files.clear();
+    for (const [name, contents] of assets) files.set(version + name, contents);
+    files.set('index.html', html.replace(marker, `<meta name="dev-commit" content="${commit}">`)
+      .replace(/\.\/(styles\.css|game\.js|lucas\.png)"/g, (_match, name) => `./${version}${name}"`));
+  }
+  files.set('release.json', manifest(channel, commit));
+  return files;
+}
+
+async function devPageMatches(commit) {
+  const pageUrl = new URL('dev/', publicSite);
+  pageUrl.searchParams.set('build', commit);
+  const response = await fetch(pageUrl, { signal: AbortSignal.timeout(5_000) });
+  return response.ok && (await response.text()).includes(`<meta name="dev-commit" content="${commit}">`);
+}
+
 async function waitForSite(channel, commit) {
-  const directory = channel === 'staging' ? 'staging/' : '';
+  const directory = channelDirectory(channel);
   const url = new URL(`${directory}release.json?v=${commit}`, publicSite);
   for (let attempt = 0; attempt < 24; attempt += 1) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
       if (response.ok) {
         const release = await response.json();
-        if (release.channel === channel && release.commit === commit) {
+        if (release.channel === channel && release.commit === commit &&
+            (channel !== 'dev' || await devPageMatches(commit))) {
           console.log(`Live ${channel} verified for ${commit}: ${new URL(directory, publicSite)}`);
           return;
         }
@@ -86,7 +114,7 @@ function addToIndex(index, path, contents) {
 
 async function publish(channel, commit, assets) {
   const tip = releaseBranchTip();
-  const prefix = channel === 'staging' ? 'staging/' : '';
+  const prefix = channelDirectory(channel);
   if (channel === 'production') {
     verifyStagingTree(tip, commit, assets);
     await waitForSite('staging', commit);
@@ -97,8 +125,9 @@ async function publish(channel, commit, assets) {
     const index = { env: { ...process.env, GIT_INDEX_FILE: join(temp, 'index') } };
     if (tip) git(['read-tree', tip], index);
     git(['update-index', '--force-remove', '--', prefix + retiredAsset], index);
-    for (const [name, contents] of assets) addToIndex(index, prefix + name, contents);
-    addToIndex(index, prefix + 'release.json', manifest(channel, commit));
+    for (const [name, contents] of outputFiles(channel, commit, assets)) {
+      addToIndex(index, prefix + name, contents);
+    }
     addToIndex(index, '.nojekyll', '');
     const tree = gitText(['write-tree'], index);
     if (!tip || tree !== gitText(['rev-parse', `${tip}^{tree}`])) {
@@ -120,8 +149,8 @@ async function publish(channel, commit, assets) {
 }
 
 try {
-  if (extra.length || !['check', 'build', 'staging', 'production'].includes(command)) {
-    throw Error('Usage: node scripts/release.mjs check|build|staging|production');
+  if (extra.length || !['check', 'build', 'dev-build', 'dev', 'staging', 'production'].includes(command)) {
+    throw Error('Usage: node scripts/release.mjs check|build|dev-build|dev|staging|production');
   }
   if (command === 'check') {
     syntaxCheck(new Map(assetNames.map((name) => [name, readFileSync(`site/${name}`)])));
@@ -130,12 +159,16 @@ try {
     const commit = gitText(['rev-parse', '--verify', 'HEAD']);
     const assets = committedAssets(commit);
     syntaxCheck(assets);
-    if (command === 'build') {
-      mkdirSync('dist', { recursive: true });
-      rmSync(join('dist', retiredAsset), { force: true });
-      for (const [name, contents] of assets) writeFileSync(`dist/${name}`, contents);
-      writeFileSync('dist/release.json', manifest('build', commit));
-      console.log(`Built ${commit} into dist/.`);
+    if (command === 'build' || command === 'dev-build') {
+      const channel = command === 'dev-build' ? 'dev' : 'build';
+      const directory = join('dist', channelDirectory(channel));
+      rmSync(join(directory, retiredAsset), { force: true });
+      for (const [name, contents] of outputFiles(channel, commit, assets)) {
+        const path = join(directory, name);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, contents);
+      }
+      console.log(`Built ${commit} into ${directory}/.`);
     } else {
       await publish(command, commit, assets);
     }

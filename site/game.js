@@ -15,7 +15,7 @@ const modeButtons = document.querySelectorAll('[data-mode]');
 const again = document.querySelector('#again');
 const touchButtons = document.querySelectorAll('[data-key]');
 const lucas = new Image();
-lucas.src = './lucas-sprites.png';
+lucas.src = new URL('./lucas-sprites.png', import.meta.url);
 const saveKey = 'lantern-line:v1:' + location.pathname.replace(/index\.html$/, '');
 const bestKey = saveKey + ':best';
 const screenHeight = 320;
@@ -364,8 +364,40 @@ function render(now) {
 enterRoute(openingMessage());
 requestAnimationFrame(render);
 
-fetch('./release.json').then((response) => response.ok ? response.json() : null).then((release) => {
-  if (release && ['build', 'staging', 'production'].includes(release.channel) && /^[a-f0-9]{40}$/.test(release.commit)) {
-    document.querySelector('#release').textContent = `${release.channel} · ${release.commit.slice(0, 7)}`;
+const releaseLabel = document.querySelector('#release');
+const devCommit = document.querySelector('meta[name="dev-commit"]').content;
+const revisionPattern = /^[a-f0-9]{40}$/;
+
+async function loadRelease() {
+  try {
+    const manifestUrl = new URL('./release.json', location.href);
+    if (devCommit) manifestUrl.searchParams.set('check', String(Date.now()));
+    const response = await fetch(manifestUrl, { cache: 'no-store', signal: AbortSignal.timeout(5_000) });
+    if (!response.ok) return;
+    const release = await response.json();
+    if (!revisionPattern.test(release.commit)) return;
+
+    if (devCommit) {
+      if (release.channel !== 'dev' || release.commit === devCommit) return;
+      const page = new URL(location.href);
+      if (page.searchParams.get('build') === release.commit) return;
+      page.searchParams.set('build', release.commit);
+      location.replace(page);
+    } else if (['build', 'staging', 'production'].includes(release.channel)) {
+      releaseLabel.textContent = `${release.channel} · ${release.commit.slice(0, 7)}`;
+    }
+  } catch {
+    // Keep the current game playable while Pages is unavailable.
   }
-}).catch(() => {});
+}
+
+if (revisionPattern.test(devCommit)) {
+  releaseLabel.textContent = `dev · ${devCommit.slice(0, 7)}`;
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') void loadRelease();
+  }, 15_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void loadRelease();
+  });
+}
+void loadRelease();
