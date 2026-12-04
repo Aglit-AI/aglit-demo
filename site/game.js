@@ -1,6 +1,6 @@
 import { drawWorld } from './art.js';
 import { followRelease } from './dev-preview.js';
-import { endlessLevel, groundHeight, levels } from './levels.js';
+import { endlessLevel, groundHeight } from './levels.js';
 import { readRecord, writeRecord } from './records.js';
 
 const canvas = document.querySelector('#world');
@@ -10,18 +10,17 @@ const stageCount = document.querySelector('#stage-count');
 const count = document.querySelector('#count');
 const status = document.querySelector('#status');
 const ending = document.querySelector('#ending');
-const endTitle = document.querySelector('#end-title');
 const endSummary = document.querySelector('#end-summary');
 const record = document.querySelector('#personal-best');
-const modeButtons = document.querySelectorAll('[data-mode]');
 const again = document.querySelector('#again');
 const touchButtons = document.querySelectorAll('[data-key]');
 const lucas = new Image();
 lucas.src = new URL('./lucas-sprites.png', import.meta.url);
 const saveKey = 'lantern-line:v1:' + location.pathname.replace(/index\.html$/, '');
 const bestKey = saveKey + ':best';
+const runKey = saveKey + ':endless';
 const screenHeight = 320;
-const defaultMessage = 'Collect three sparks and reach the beacon.';
+const openingMessage = 'Collect three sparks per route and keep your footing.';
 const keys = new Map([
   ['ArrowLeft', 'left'], ['KeyA', 'left'],
   ['ArrowRight', 'right'], ['KeyD', 'right'],
@@ -32,9 +31,8 @@ const pointers = new Map();
 const player = { x: 68, y: groundHeight, dx: 0, dy: 0, face: 1, grounded: true, stride: 0 };
 
 let best = readRecord(bestKey);
-let mode = savedMode();
 let run = load();
-let level = currentLevel();
+let level;
 let surfaces = [];
 let camera = 0;
 let viewWidth = 560;
@@ -45,46 +43,26 @@ let frameTime = 0;
 let draw = drawWorld;
 
 function freshRun() {
-  return { stage: 0, sparks: [], checkpoint: false, complete: false };
+  return { stage: 0, sparks: [], complete: false };
 }
 
 function rememberBest() {
-  if (mode !== 'endless' || run.stage <= best) return;
+  if (run.stage <= best) return;
   best = run.stage;
   writeRecord(bestKey, best);
 }
 
-function savedMode() {
-  try {
-    if (localStorage.getItem(saveKey + ':mode') === 'endless') return 'endless';
-  } catch {
-    // The story is the default when browser storage is unavailable.
-  }
-  return 'story';
-}
-
-function runKey() {
-  return mode === 'endless' ? saveKey + ':endless' : saveKey;
-}
-
-function currentLevel() {
-  return mode === 'endless' ? endlessLevel(run.stage) : levels[run.stage];
-}
-
 function load() {
   try {
-    const data = JSON.parse(localStorage.getItem(runKey()));
+    const data = JSON.parse(localStorage.getItem(runKey));
     if (Number.isSafeInteger(data?.stage) && data.stage >= 0 && Array.isArray(data.sparks)) {
-      const savedLevel = mode === 'endless' ? endlessLevel(data.stage) : levels[data.stage];
-      if (!savedLevel) return freshRun();
+      const savedLevel = endlessLevel(data.stage);
       const sparks = [...new Set(data.sparks)].filter((id) =>
         Number.isInteger(id) && id >= 0 && id < savedLevel.sparks.length);
       return {
         stage: data.stage,
         sparks,
-        checkpoint: mode === 'story' && data.checkpoint === true,
-        complete: data.complete === true && (mode === 'endless' ||
-          (data.stage === levels.length - 1 && sparks.length === savedLevel.sparks.length)),
+        complete: data.complete === true,
       };
     }
   } catch {
@@ -95,7 +73,7 @@ function load() {
 
 function save() {
   try {
-    localStorage.setItem(runKey(), JSON.stringify(run));
+    localStorage.setItem(runKey, JSON.stringify(run));
   } catch {
     // Keep the current run playable when browser storage is unavailable.
   }
@@ -106,19 +84,12 @@ function announce(message) {
 }
 
 function paintHud() {
-  stageCount.textContent = mode === 'endless' ? `Route ${run.stage + 1}` :
-    `Route ${run.stage + 1} / ${levels.length}`;
-  for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  stageCount.textContent = `Route ${run.stage + 1}`;
   route.textContent = level.name;
   count.textContent = `${run.sparks.length} / ${level.sparks.length}`;
-  record.hidden = mode !== 'endless';
-  if (mode === 'endless') record.textContent = `Best: ${best} ${best === 1 ? 'route' : 'routes'}`;
+  record.textContent = `Best: ${best} ${best === 1 ? 'route' : 'routes'}`;
   ending.hidden = !run.complete;
-  if (run.complete) {
-    endTitle.textContent = mode === 'endless' ? 'Run ended.' : 'Both beacons are lit.';
-    endSummary.textContent = mode === 'endless'
-      ? `Routes cleared: ${run.stage}.` : 'Aglit World is open again.';
-  }
+  if (run.complete) endSummary.textContent = `Routes cleared: ${run.stage}.`;
 }
 
 function clamp(value, minimum, maximum) {
@@ -131,7 +102,7 @@ function cameraTarget() {
 
 function respawn() {
   Object.assign(player, {
-    x: run.checkpoint ? level.checkpoint : 68,
+    x: 68,
     y: groundHeight,
     dx: 0,
     dy: 0,
@@ -146,7 +117,7 @@ function respawn() {
 }
 
 function enterRoute(message) {
-  level = currentLevel();
+  level = endlessLevel(run.stage);
   rememberBest();
   surfaces = [
     ...level.ground.map(([x, width]) => [x, groundHeight, width]),
@@ -155,12 +126,6 @@ function enterRoute(message) {
   respawn();
   paintHud();
   announce(message);
-}
-
-function openingMessage() {
-  if (run.complete) return mode === 'endless' ? 'The run has ended.' : 'Both routes cleared. The beacons are shining.';
-  if (run.checkpoint) return 'Run resumed at the checkpoint.';
-  return mode === 'endless' ? 'Collect three sparks per route and keep your footing.' : defaultMessage;
 }
 
 function clearInput() {
@@ -173,7 +138,7 @@ function restart() {
   clearInput();
   run = freshRun();
   save();
-  enterRoute(openingMessage());
+  enterRoute(openingMessage);
   canvas.focus({ preventScroll: true });
 }
 
@@ -220,21 +185,6 @@ for (const button of touchButtons) {
 
 document.querySelector('#restart').addEventListener('click', restart);
 again.addEventListener('click', restart);
-for (const button of modeButtons) {
-  button.addEventListener('click', () => {
-    if (button.dataset.mode === mode) return;
-    clearInput();
-    mode = button.dataset.mode;
-    try {
-      localStorage.setItem(saveKey + ':mode', mode);
-    } catch {
-      // The selected mode still works in the current tab.
-    }
-    run = load();
-    enterRoute(openingMessage());
-    (run.complete ? again : canvas).focus({ preventScroll: true });
-  });
-}
 
 function updatePlayer() {
   const move = Number(isHeld('right')) - Number(isHeld('left'));
@@ -269,18 +219,12 @@ function updatePlayer() {
 
 function updateRoute() {
   if (player.y > screenHeight + 30) {
-    if (mode === 'endless') {
-      run.complete = true;
-      clearInput();
-      save();
-      paintHud();
-      announce('The run has ended.');
-      again.focus({ preventScroll: true });
-      return;
-    }
-    respawn();
-    announce(run.checkpoint ? 'Back at the checkpoint. Collected sparks are safe.' :
-      'Back at the start. Collected sparks are safe.');
+    run.complete = true;
+    clearInput();
+    save();
+    paintHud();
+    announce('The run has ended.');
+    again.focus({ preventScroll: true });
     return;
   }
 
@@ -293,12 +237,6 @@ function updateRoute() {
     announce(run.sparks.length === level.sparks.length ? 'All three sparks found. Reach the beacon!' : 'Spark collected.');
   });
 
-  if (!run.checkpoint && Math.abs(player.x - level.checkpoint) <= 24 && player.grounded) {
-    run.checkpoint = true;
-    save();
-    announce('Checkpoint lit.');
-  }
-
   if (Math.abs(player.x - level.beacon) > 23 || player.y < groundHeight - 76) {
     nearBeacon = false;
     return;
@@ -310,18 +248,9 @@ function updateRoute() {
     return;
   }
 
-  if (mode === 'endless' || run.stage < levels.length - 1) {
-    run = { ...freshRun(), stage: run.stage + 1 };
-    save();
-    enterRoute(mode === 'endless' ? `Beacon lit. Route ${run.stage + 1} is open.` :
-      'First beacon lit. Collect three more sparks on the Skybridge.');
-  } else {
-    run.complete = true;
-    save();
-    paintHud();
-    announce('Both routes cleared. The beacons are shining.');
-    again.focus({ preventScroll: true });
-  }
+  run = { ...freshRun(), stage: run.stage + 1 };
+  save();
+  enterRoute(`Beacon lit. Route ${run.stage + 1} is open.`);
 }
 
 new ResizeObserver(([entry]) => {
@@ -350,7 +279,7 @@ function render(now) {
   requestAnimationFrame(render);
 }
 
-enterRoute(openingMessage());
+enterRoute(run.complete ? 'The run has ended.' : openingMessage);
 requestAnimationFrame(render);
 
 if (import.meta.hot) {

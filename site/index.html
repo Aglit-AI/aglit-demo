@@ -18,18 +18,15 @@
         <p class="byline"><img src="./lucas.png" alt="" width="32" height="32"> A Lucas adventure</p>
         <h1>Aglit World</h1>
       </div>
-      <button class="quiet" type="button" id="restart">Restart run</button>
+      <div class="run-actions">
+        <button class="quiet" type="button" id="restart">Restart run</button>
+        <p id="personal-best">Best: 0 routes</p>
+      </div>
     </header>
-
-    <div class="run-modes" role="group" aria-label="Run mode">
-      <button class="quiet" type="button" data-mode="story" aria-pressed="true">Story</button>
-      <button class="quiet" type="button" data-mode="endless" aria-pressed="false">Endless Run</button>
-      <p id="personal-best" hidden></p>
-    </div>
 
     <section class="game" aria-label="Aglit World game">
       <header class="hud">
-        <div><span id="stage-count">Route 1 / 2</span><strong id="route">The Ravine</strong></div>
+        <div><span id="stage-count">Route 1</span><strong id="route">Ravine Crossing</strong></div>
         <div class="sparks"><span class="spark-icon" aria-hidden="true">✦</span><div><strong id="count">0 / 3</strong><span>Lantern sparks</span></div></div>
       </header>
       <div class="world">
@@ -37,12 +34,12 @@
           aria-label="Platform game. Use arrow keys to move and Space to jump."
           aria-describedby="instructions"></canvas>
         <div id="ending" class="ending" hidden>
-          <h2 id="end-title">Both beacons are lit.</h2>
-          <p id="end-summary">Aglit World is open again.</p>
+          <h2>Run ended.</h2>
+          <p id="end-summary">Routes cleared: 0.</p>
           <button class="action" type="button" id="again">Play again</button>
         </div>
       </div>
-      <p class="status" id="status" role="status">Collect three sparks and reach the beacon.</p>
+      <p class="status" id="status" role="status">Collect three sparks per route and keep your footing.</p>
       <div class="controls" aria-label="Touch controls">
         <div class="direction-buttons">
           <button type="button" data-key="left" aria-label="Move left">←</button>

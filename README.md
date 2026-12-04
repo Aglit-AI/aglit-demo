@@ -1,6 +1,6 @@
 # Aglit World
 
-Aglit World is an original side-scrolling platformer featuring Aglit’s Lucas avatar. Cross two moonlit routes, collect three sparks on each route, and relight the beacons. Play **Endless Run** for a new crossing after every beacon. A fall ends that run, and your personal best stays on this browser after restarting. The game runs in the browser with keyboard and touch controls and saves progress to that browser.
+Aglit World is an original side-scrolling platformer featuring Aglit’s Lucas avatar. The game opens directly into an endless run. Collect three sparks and light the beacon to unlock the next crossing. A fall ends that run, and your personal best stays on this browser after restarting. The game runs in the browser with keyboard and touch controls and saves progress to that browser.
 
 ## Play locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [Local Dev](http://127.0.0.1:5173/dev/). Styles and artwork update as you save. HTML and gameplay edits reload the page and restore saved progress. Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Light the checkpoint to keep your place if you fall or reload.
+Open [Local Dev](http://127.0.0.1:5173/dev/). Styles and artwork update as you save. HTML and gameplay edits reload the page and restore saved progress. Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Reloading restores the current route and collected sparks.
 
 ## Run the Aglit demo
 
