@@ -2,7 +2,7 @@ import { groundHeight } from './levels.js';
 
 const palettes = {
   ravine: {
-    top: '#192e49', bottom: '#69708b', moon: '#f4d9ae',
+    top: '#192e49', bottom: '#69708b', moon: '#ffd17e',
     far: '#475975', near: '#33495f', shadow: '#263c50',
     surface: '#8caa9c', rock: '#3a5559', vein: '#526e70', deep: '#2c444b',
   },
