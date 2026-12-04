@@ -117,7 +117,7 @@ function paintHud() {
   if (run.complete) {
     endTitle.textContent = mode === 'endless' ? 'Run ended.' : 'Both beacons are lit.';
     endSummary.textContent = mode === 'endless'
-      ? `Routes cleared: ${run.stage}.` : 'The Lantern Line is open again.';
+      ? `Routes cleared: ${run.stage}.` : 'Aglit World is open again.';
   }
 }
 

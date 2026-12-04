@@ -1,6 +1,6 @@
-# Lantern Line agent guide
+# Aglit World agent guide
 
-Lantern Line is an original browser platformer and a public Aglit walkthrough. Aim for changes reviewers can see in the game and verify on a small screen.
+Aglit World is an original browser platformer and a public Aglit walkthrough. Aim for changes reviewers can see in the game and verify on a small screen.
 
 ## Where to work
 
