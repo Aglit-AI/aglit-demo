@@ -3,6 +3,7 @@ const source = new URL('https://raw.githubusercontent.com/Aglit-AI/aglit-demo/')
 const sharedAssets = ['index.html', 'styles.css', 'game.js', 'art.js'];
 const farmAssets = [...sharedAssets, 'crops.js'];
 const platformerAssets = [...sharedAssets, 'levels.js', 'lucas.png', 'lucas-sprites.png'];
+const recordAssets = [...platformerAssets, 'records.js'];
 const [channel] = process.argv.slice(2);
 
 async function read(url) {
@@ -20,7 +21,8 @@ try {
   if (release.channel !== channel || !/^[a-f0-9]{40}$/.test(release.commit ?? '')) {
     throw Error(`Invalid release manifest at ${published.href}`);
   }
-  const names = release.assets === undefined ? farmAssets : platformerAssets;
+  const names = release.assets === undefined ? farmAssets :
+    Array.isArray(release.assets) && release.assets.includes('records.js') ? recordAssets : platformerAssets;
   if (release.assets !== undefined &&
     (!Array.isArray(release.assets) || release.assets.length !== names.length ||
       !names.every((name) => release.assets.includes(name)))) {
