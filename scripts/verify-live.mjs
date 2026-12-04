@@ -1,6 +1,8 @@
 const site = new URL('https://aglit-ai.github.io/aglit-demo/');
 const source = new URL('https://raw.githubusercontent.com/Aglit-AI/aglit-demo/');
-const names = ['index.html', 'styles.css', 'game.js', 'art.js', 'crops.js'];
+const sharedAssets = ['index.html', 'styles.css', 'game.js', 'art.js'];
+const farmAssets = [...sharedAssets, 'crops.js'];
+const platformerAssets = [...sharedAssets, 'levels.js', 'lucas.png', 'lucas-sprites.png'];
 const [channel] = process.argv.slice(2);
 
 async function read(url) {
@@ -17,6 +19,12 @@ try {
   const release = await (await read(new URL('release.json', published))).json();
   if (release.channel !== channel || !/^[a-f0-9]{40}$/.test(release.commit ?? '')) {
     throw Error(`Invalid release manifest at ${published.href}`);
+  }
+  const names = release.assets === undefined ? farmAssets : platformerAssets;
+  if (release.assets !== undefined &&
+    (!Array.isArray(release.assets) || release.assets.length !== names.length ||
+      !names.every((name) => release.assets.includes(name)))) {
+    throw Error(`Unexpected release asset list at ${published.href}`);
   }
   await Promise.all(names.map(async (name) => {
     const liveUrl = new URL(name, published);
