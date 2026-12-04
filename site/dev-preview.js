@@ -34,24 +34,23 @@ export function followRelease(updateArtwork) {
   const [core] = fingerprints;
   let [, css, art] = fingerprints;
   let checking = false;
-  let checkAgain = false;
 
   function showRevision(channel, revision) {
     label.textContent = channel + ' · ' + revision.slice(0, 7);
   }
 
-  async function checkRelease() {
-    if (checking) {
-      checkAgain = true;
-      return;
-    }
+  async function checkRelease(nextRelease) {
+    if (checking) return;
     checking = true;
     try {
-      const manifestUrl = new URL('./release.json', location.href);
-      if (dev) manifestUrl.searchParams.set('check', String(Date.now()));
-      const response = await fetch(manifestUrl, { cache: 'no-store', signal: AbortSignal.timeout(5_000) });
-      if (!response.ok) return;
-      const release = await response.json();
+      let release = nextRelease;
+      if (!release) {
+        const manifestUrl = new URL('./release.json', location.href);
+        if (dev) manifestUrl.searchParams.set('check', String(Date.now()));
+        const response = await fetch(manifestUrl, { cache: 'no-store', signal: AbortSignal.timeout(5_000) });
+        if (!response.ok) return;
+        release = await response.json();
+      }
       if (!revisionPattern.test(release.commit)) return;
       if (!dev) {
         if (['build', 'staging', 'production'].includes(release.channel)) showRevision(release.channel, release.commit);
@@ -92,24 +91,37 @@ export function followRelease(updateArtwork) {
       // Keep playing while the latest snapshot becomes available.
     } finally {
       checking = false;
-      if (checkAgain) {
-        checkAgain = false;
-        void checkRelease();
+    }
+  }
+
+  async function watchLive() {
+    const updates = new URL('./updates', location.href);
+    for (;;) {
+      updates.searchParams.set('after', commit);
+      try {
+        const response = await fetch(updates, { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+        if (response.status === 204) continue;
+        if (response.ok) {
+          const previous = commit;
+          await checkRelease(await response.json());
+          if (commit !== previous) continue;
+        }
+      } catch {
+        // Retry after a temporary tunnel or network disconnect.
       }
+      await new Promise((resolve) => window.setTimeout(resolve, 850));
     }
   }
 
   if (dev) {
     showRevision(live ? 'live dev' : 'dev', commit);
+    if (live) {
+      void watchLive();
+      return;
+    }
     const checkVisible = () => {
       if (document.visibilityState === 'visible') void checkRelease();
     };
-    if (live) {
-      const updates = new EventSource(new URL('./events', location.href));
-      updates.onmessage = ({ data }) => {
-        if (checking || data !== commit) checkVisible();
-      };
-    }
     window.setInterval(checkVisible, updateInterval);
     document.addEventListener('visibilitychange', checkVisible);
   }

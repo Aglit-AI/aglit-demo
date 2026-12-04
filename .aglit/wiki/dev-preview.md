@@ -40,7 +40,7 @@ ssh -N -L 5173:127.0.0.1:5173 SOURCE_HOST
 
 On the source computer, run `node scripts/release.mjs live`. The live server listens on loopback port 4199. Point an approved HTTPS tunnel at that port, then open the tunnel's `/dev/` URL on each device. Keep the server and tunnel running for the session. Temporary tunnel URLs can rotate.
 
-The public preview serves only the game assets used by the Pages build. It pushes a change notification as soon as an asset is saved, including edits that have yet to be committed. Styles and artwork hot-update in place. HTML and gameplay edits reload and resume saved progress.
+The public preview serves only the game assets used by the Pages build. The browser holds an update request open so it can receive the latest game revision as soon as an asset is saved, including edits that have yet to be committed. Styles and artwork hot-update in place. HTML and gameplay edits reload and resume saved progress.
 
 ## Check the Dev package
 

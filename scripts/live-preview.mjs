@@ -32,9 +32,9 @@ export async function serveLivePreview(assetNames, outputFiles) {
   let current;
   let pending;
 
-  function sendRevision(client) {
-    if (client.writableLength > 4096) client.end();
-    else client.write('data: ' + current.revision + '\n\n');
+  function sendRelease(response) {
+    response.writeHead(200, { 'Content-Type': types.get('json') });
+    response.end(current.files.get('release.json'));
   }
 
   function update() {
@@ -45,12 +45,22 @@ export async function serveLivePreview(assetNames, outputFiles) {
     const revision = hash.digest('hex').slice(0, 40);
     if (current?.revision === revision) return;
     const files = outputFiles('dev', revision, assets);
-    files.set('index.html', files.get('index.html').replace('</head>', '  <meta name="live-preview" content="enabled">\n</head>'));
+    const base = './assets/' + revision + '/';
+    const modules = ['art.js', 'dev-preview.js', 'levels.js', 'records.js'];
+    const head = [
+      '<meta name="live-preview" content="enabled">',
+      ...modules.map((name) => '<link rel="modulepreload" href="' + base + name + '">'),
+      '<link rel="preload" as="image" href="' + base + 'lucas-sprites.png">',
+    ];
+    files.set('index.html', files.get('index.html').replace('</head>', '  ' + head.join('\n  ') + '\n</head>'));
     current = { revision, files };
     recent.delete(revision);
     recent.set(revision, files);
     if (recent.size > 8) recent.delete(recent.keys().next().value);
-    for (const client of clients) sendRevision(client);
+    for (const client of clients) {
+      clients.delete(client);
+      sendRelease(client);
+    }
   }
 
   update();
@@ -67,12 +77,8 @@ export async function serveLivePreview(assetNames, outputFiles) {
     }, 45);
   });
 
-  const heartbeat = setInterval(() => {
-    for (const client of clients) sendRevision(client);
-  }, 10_000);
-
   const server = createServer((request, response) => {
-    const [pathname] = request.url.split('?', 1);
+    const [pathname, query] = request.url.split('?', 2);
     const { method } = request;
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -86,19 +92,25 @@ export async function serveLivePreview(assetNames, outputFiles) {
       response.writeHead(302, { Location: '/dev/' }).end();
       return;
     }
-    if (pathname === '/dev/events' && method === 'GET') {
+    if (pathname === '/dev/updates' && method === 'GET') {
+      const after = new URLSearchParams(query).get('after');
+      if (after !== current.revision) {
+        sendRelease(response);
+        return;
+      }
       if (clients.size >= 64) {
         response.writeHead(503).end();
         return;
       }
-      response.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'X-Accel-Buffering': 'no',
-      });
       clients.add(response);
-      response.on('close', () => clients.delete(response));
-      response.write('retry: 1000\n');
-      sendRevision(response);
+      const timeout = setTimeout(() => {
+        clients.delete(response);
+        response.writeHead(204).end();
+      }, 20_000);
+      response.once('close', () => {
+        clients.delete(response);
+        clearTimeout(timeout);
+      });
       return;
     }
 
@@ -110,14 +122,17 @@ export async function serveLivePreview(assetNames, outputFiles) {
       response.writeHead(404).end();
       return;
     }
-    response.writeHead(200, { 'Content-Type': types.get(name.split('.').at(-1)) });
+    if (revision) response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    response.writeHead(200, {
+      'Content-Type': types.get(name.split('.').at(-1)),
+      'Content-Length': Buffer.byteLength(contents),
+    });
     response.end(method === 'HEAD' ? undefined : contents);
   });
 
   server.once('close', () => {
     watcher.close();
     clearTimeout(pending);
-    clearInterval(heartbeat);
   });
   const port = 4199;
   await new Promise((resolve, reject) => {
@@ -125,7 +140,6 @@ export async function serveLivePreview(assetNames, outputFiles) {
     server.listen(port, '127.0.0.1', resolve);
   }).catch((error) => {
     watcher.close();
-    clearInterval(heartbeat);
     throw error;
   });
   console.log('Live preview listening on http://127.0.0.1:' + port + '/dev/');
