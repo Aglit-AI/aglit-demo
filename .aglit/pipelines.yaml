@@ -1,16 +1,15 @@
 version: 1
-name: Cloverpost
-description: Assemble the game on an Aglit device, publish staging, and wait for approval to promote the same revision.
+name: Cloverpost demo validation
+description: Build the game and verify the public releases from the demo team device.
 stages:
   - id: build
     name: Build static game
     command: node scripts/release.mjs build
   - id: staging
-    name: Publish staging
-    command: node scripts/release.mjs staging
+    name: Verify staging
+    command: node scripts/verify-live.mjs staging
     url: https://aglit-ai.github.io/aglit-demo/staging/
   - id: production
-    name: Promote to production
-    command: node scripts/release.mjs production
-    manualPromotion: true
+    name: Verify approved production
+    command: node scripts/verify-live.mjs production
     url: https://aglit-ai.github.io/aglit-demo/
