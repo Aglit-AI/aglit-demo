@@ -3,65 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tend a riverside garden and fill the ferry's produce order in Cloverpost.">
-  <title>Cloverpost</title>
+  <meta name="description" content="Jump across the ravine with Lucas and bring the beacons back to life.">
+  <title>Lantern Line</title>
+  <meta name="dev-commit" content="">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./game.js"></script>
+  <script src="./game.js" type="module"></script>
 </head>
 <body>
-  <main class="homestead">
+  <main class="shell">
     <header class="masthead">
       <div>
-        <p class="place">Bramble River Ferry</p>
-        <h1>Cloverpost<span>.</span></h1>
+        <p class="byline"><img src="./lucas.png" alt="" width="32" height="32"> A Lucas adventure</p>
+        <h1>Lantern Line</h1>
       </div>
-      <dl class="ledger" aria-label="Farm totals">
-        <div><dt>Day</dt><dd id="day">1</dd></div>
-        <div><dt>Coins</dt><dd id="coins">8</dd></div>
-        <div><dt>Delivered</dt><dd id="score">0 / 12</dd></div>
-      </dl>
+      <button class="quiet" type="button" id="restart">Restart run</button>
     </header>
 
-    <div class="layout">
-      <section class="farm" aria-label="Farm">
-        <div class="land">
-          <canvas id="landscape" width="320" height="198" aria-hidden="true"></canvas>
-          <div class="plots" id="plots" role="group" aria-label="Garden beds"></div>
-        </div>
-        <div class="farm-controls">
-          <fieldset class="tools">
-            <legend>Tools</legend>
-            <label><input name="tool" type="radio" value="plant" checked><span>Plant</span></label>
-            <label><input name="tool" type="radio" value="water"><span>Water</span></label>
-            <label><input name="tool" type="radio" value="harvest"><span>Harvest</span></label>
-          </fieldset>
-          <button class="primary next" id="sleep" type="button"><span aria-hidden="true">☾</span> Next day</button>
-        </div>
-        <div class="bed-status">
-          <p class="status" id="status" role="status">Choose a tool, then select a garden bed.</p>
-          <button class="primary water-all" id="water-all" type="button" disabled>Water dry beds</button>
-        </div>
-      </section>
-
-      <aside class="journal" aria-labelledby="order-title">
-        <section class="order">
-          <p class="place">Ferry order</p>
-          <h2 id="order-title">A dozen for<br> the crossing.</h2>
-          <p id="order-note">Deliver 12 crops to the ferry. Water each planted bed before ending the day.</p>
-          <progress id="progress" max="12" value="0" aria-label="Ferry order progress"></progress>
-        </section>
-        <section class="seed-shelf" aria-labelledby="shelf-title">
-          <h3 id="shelf-title">Seed shelf</h3>
-          <div id="seed-shelf"></div>
-        </section>
-        <div class="crate">
-          <p><span id="basket">0</span> crops in crate</p>
-          <button class="primary" id="sell" type="button" disabled>Send to ferry</button>
-        </div>
-      </aside>
+    <div class="run-modes" role="group" aria-label="Run mode">
+      <button class="quiet" type="button" data-mode="story" aria-pressed="true">Story</button>
+      <button class="quiet" type="button" data-mode="endless" aria-pressed="false">Endless Run</button>
+      <p id="personal-best" hidden></p>
     </div>
-    <footer><span id="save-note">Saved in this browser</span><span id="release"></span></footer>
+
+    <section class="game" aria-label="Lantern Line game">
+      <header class="hud">
+        <div><span id="stage-count">Route 1 / 2</span><strong id="route">The Ravine</strong></div>
+        <div class="sparks"><span class="spark-icon" aria-hidden="true">✦</span><div><strong id="count">0 / 3</strong><span>Lantern sparks</span></div></div>
+      </header>
+      <div class="world">
+        <canvas id="world" width="560" height="320" tabindex="0"
+          aria-label="Platform game. Use arrow keys to move and Space to jump."
+          aria-describedby="instructions"></canvas>
+        <div id="ending" class="ending" hidden>
+          <h2 id="end-title">Both beacons are lit.</h2>
+          <p id="end-summary">The Lantern Line is open again.</p>
+          <button class="action" type="button" id="again">Play again</button>
+        </div>
+      </div>
+      <p class="status" id="status" role="status">Collect three sparks and reach the beacon.</p>
+      <div class="controls" aria-label="Touch controls">
+        <div class="direction-buttons">
+          <button type="button" data-key="left" aria-label="Move left">←</button>
+          <button type="button" data-key="right" aria-label="Move right">→</button>
+        </div>
+        <button class="action" type="button" data-key="jump">Jump</button>
+      </div>
+    </section>
+
+    <footer>
+      <p id="instructions">Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>. Jump with <kbd>Space</kbd>.</p>
+      <p id="release"></p>
+    </footer>
   </main>
 </body>
 </html>
