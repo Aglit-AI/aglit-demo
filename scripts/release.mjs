@@ -127,7 +127,7 @@ function verifyStagingTree(tip, commit, assets) {
     throw Error('Production requires this exact revision to be deployed to staging.');
   }
   for (const [name, contents] of outputFiles('staging', commit, assets)) {
-    if (!git(['show', `${tip}:staging/${name}`]).equals(contents)) {
+    if (!git(['show', `${tip}:staging/${name}`]).equals(Buffer.from(contents))) {
       throw Error(`Staging asset differs from the approved revision: ${name}`);
     }
   }
