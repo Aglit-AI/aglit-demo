@@ -7,7 +7,7 @@ import { setTimeout } from 'node:timers/promises';
 const publicRepo = 'git@github.com:Aglit-AI/aglit-demo.git';
 const publicSite = 'https://aglit-ai.github.io/aglit-demo/';
 const pagesRef = 'refs/heads/gh-pages';
-const assetNames = ['index.html', 'styles.css', 'game.js', 'art.js', 'levels.js', 'lucas.png', 'lucas-sprites.png'];
+const assetNames = ['index.html', 'styles.css', 'game.js', 'art.js', 'levels.js', 'records.js', 'lucas.png', 'lucas-sprites.png'];
 const retiredAsset = 'crops.js';
 const [command, ...extra] = process.argv.slice(2);
 
