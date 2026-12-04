@@ -4,13 +4,14 @@ Aglit World is an original side-scrolling platformer featuring Aglit’s Lucas a
 
 ## Play locally
 
-From the repository root, serve `site/` with a static file server:
+Use Node.js 22.12 or newer. From the repository root, start the live development server:
 
 ```sh
-python3 -m http.server 4173 --bind 127.0.0.1 --directory site
+npm ci
+npm run dev
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173). Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Light the checkpoint to keep your place if you fall or reload.
+Open [Local Dev](http://127.0.0.1:5173/dev/). Styles and artwork update as you save. HTML and gameplay edits reload the page and restore saved progress. Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Light the checkpoint to keep your place if you fall or reload.
 
 ## Run the Aglit demo
 

@@ -353,4 +353,11 @@ function render(now) {
 enterRoute(openingMessage());
 requestAnimationFrame(render);
 
-followRelease((nextDraw) => { draw = nextDraw; });
+if (import.meta.hot) {
+  document.querySelector('#release').textContent = 'live dev';
+  import.meta.hot.accept('./art.js', (artwork) => {
+    if (artwork) draw = artwork.drawWorld;
+  });
+} else {
+  followRelease((nextDraw) => { draw = nextDraw; });
+}

@@ -14,7 +14,7 @@ Open the registered project from the Aglit project picker. Edit the shared folde
 
 ## Verify and review
 
-1. Serve `site/` as shown in the [README](README.md). Run `node scripts/release.mjs check` for a targeted syntax check.
+1. Start the live dev server as shown in the [README](README.md). Run `node scripts/release.mjs check` for a targeted syntax check.
 2. Collect the three sparks, activate the checkpoint, fall and respawn, reload, and light the beacon. Repeat on both Story routes. In Endless Run, clear a route, fall, and select Play again. Use the [device walkthrough](.aglit/wiki/devices.md) to check touch and small screens.
 3. Commit only your changes on `dev-swarm`. Include a review guide like the one below, then open or update the pull request to `main`.
 
