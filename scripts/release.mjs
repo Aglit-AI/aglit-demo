@@ -7,7 +7,8 @@ import { setTimeout } from 'node:timers/promises';
 const publicRepo = 'git@github.com:Aglit-AI/aglit-demo.git';
 const publicSite = 'https://aglit-ai.github.io/aglit-demo/';
 const pagesRef = 'refs/heads/gh-pages';
-const assetNames = ['index.html', 'styles.css', 'game.js', 'art.js', 'crops.js'];
+const assetNames = ['index.html', 'styles.css', 'game.js', 'art.js', 'levels.js', 'lucas.png', 'lucas-sprites.png'];
+const retiredAsset = 'crops.js';
 const [command, ...extra] = process.argv.slice(2);
 
 function git(args, options = {}) {
@@ -35,7 +36,7 @@ function committedAssets(commit) {
 }
 
 function manifest(channel, commit) {
-  return JSON.stringify({ channel, commit }) + '\n';
+  return JSON.stringify({ channel, commit, assets: assetNames }) + '\n';
 }
 
 async function waitForSite(channel, commit) {
@@ -91,10 +92,11 @@ async function publish(channel, commit, assets) {
     await waitForSite('staging', commit);
   }
 
-  const temp = mkdtempSync(join(tmpdir(), 'cloverpost-pages-'));
+  const temp = mkdtempSync(join(tmpdir(), 'aglit-demo-pages-'));
   try {
     const index = { env: { ...process.env, GIT_INDEX_FILE: join(temp, 'index') } };
     if (tip) git(['read-tree', tip], index);
+    git(['update-index', '--force-remove', '--', prefix + retiredAsset], index);
     for (const [name, contents] of assets) addToIndex(index, prefix + name, contents);
     addToIndex(index, prefix + 'release.json', manifest(channel, commit));
     addToIndex(index, '.nojekyll', '');
@@ -130,6 +132,7 @@ try {
     syntaxCheck(assets);
     if (command === 'build') {
       mkdirSync('dist', { recursive: true });
+      rmSync(join('dist', retiredAsset), { force: true });
       for (const [name, contents] of assets) writeFileSync(`dist/${name}`, contents);
       writeFileSync('dist/release.json', manifest('build', commit));
       console.log(`Built ${commit} into dist/.`);
