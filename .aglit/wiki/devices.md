@@ -1,15 +1,14 @@
 ---
 type: guide
 title: Play and verify on each device
-description: Use Aglit device control to play the same staged game on desktop, iPhone, and an Android emulator.
+description: Use Aglit device control to play the same candidate on desktop, iPhone, and an Android emulator.
 tags: [devices, mobile, touch, proof]
 ---
 
-1. Attach the authorized iPhone and Android emulator to their enrolled hosts. In Aglit, open each device stream and confirm the expected home screen and working input.
-2. Open the same staging URL from [Releases](releases.md) in a desktop browser, in Safari on the iPhone, and in a browser in the Android emulator. Match the release footer to the staging candidate.
-3. In a fresh browser session, plant a radish in Bed 1. Select **Water**, tap Bed 1, then select **Next day**.
-4. Select **Harvest**, tap Bed 1, and select **Send to ferry**. The day should read 2, the crate should be empty, and **Delivered** should read 1 / 12. Reload and confirm the delivery is still there.
-5. On desktop, repeat the interaction using Tab, arrow keys within the tool selector, and Enter or Space. On each mobile stream, tap to play and swipe vertically to reach the seed shelf and crate.
-6. Attach a fresh screenshot or short clip showing the game result and release footer to the Aglit task. Keep device details and signed-in screens in the team’s private task evidence.
-
-For repeat runs, use a fresh browser profile or clear only this game's site data. Keep physical-device and emulator results distinct in the task.
+1. Use the enrolled iPhone and Android emulator. Open each stream in Aglit and verify that taps reach the expected device.
+2. Open the staging URL from [Releases](releases.md) in a desktop browser, in iPhone Safari, and in the Android emulator’s browser. Match the footer to the candidate commit.
+3. Select **Restart run**. Jump onto the first raised platform and collect its spark. Cross the first two gaps and reach the checkpoint flag.
+4. Fall into the next gap and confirm you return to the flag with the same spark count. Reload and confirm the checkpoint and collected sparks survive.
+5. Finish The Ravine and The Skybridge. Each beacon opens when you reach it with three sparks. The last beacon shows **Both beacons are lit.** On touch, hold a direction with one finger and tap **Jump** with another.
+6. Open **Endless Run**, collect three sparks, and light the beacon. Clear another route or fall to check the run summary. Return to **Story** to confirm its checkpoint is still available.
+7. Attach a fresh screenshot or clip showing the result and release footer to the Aglit task. Keep signed-in screens and device details in the team’s private evidence.
