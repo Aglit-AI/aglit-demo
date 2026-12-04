@@ -1,0 +1,6 @@
+/.git/
+/dist/
+/.env
+/.env.*
+/private/
+/.DS_Store

@@ -1,0 +1,143 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
+
+const publicRepo = 'git@github.com:Aglit-AI/aglit-demo.git';
+const publicSite = 'https://aglit-ai.github.io/aglit-demo/';
+const pagesRef = 'refs/heads/gh-pages';
+const assetNames = ['index.html', 'styles.css', 'game.js', 'art.js', 'crops.js'];
+const [command, ...extra] = process.argv.slice(2);
+
+function git(args, options = {}) {
+  return execFileSync('git', args, { timeout: 60_000, ...options });
+}
+
+function gitText(args, options) {
+  return git(args, options).toString('utf8').trim();
+}
+
+function syntaxCheck(assets) {
+  for (const [name, contents] of assets) {
+    if (!name.endsWith('.js')) continue;
+    execFileSync(process.execPath, ['--check', '--input-type=module'], { input: contents, stdio: ['pipe', 'inherit', 'inherit'] });
+  }
+}
+
+function committedAssets(commit) {
+  return new Map(assetNames.map((name) => {
+    const path = `site/${name}`;
+    const entry = gitText(['ls-tree', commit, '--', path]);
+    if (!entry.startsWith('100644 blob ')) throw Error(`Expected a regular committed asset at ${path}.`);
+    return [name, git(['show', `${commit}:${path}`])];
+  }));
+}
+
+function manifest(channel, commit) {
+  return JSON.stringify({ channel, commit }) + '\n';
+}
+
+async function waitForSite(channel, commit) {
+  const directory = channel === 'staging' ? 'staging/' : '';
+  const url = new URL(`${directory}release.json?v=${commit}`, publicSite);
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+      if (response.ok) {
+        const release = await response.json();
+        if (release.channel === channel && release.commit === commit) {
+          console.log(`Live ${channel} verified for ${commit}: ${new URL(directory, publicSite)}`);
+          return;
+        }
+      }
+    } catch {
+      // Pages can return transient errors while the branch deploys.
+    }
+    if (attempt < 23) await setTimeout(5_000);
+  }
+  throw Error(`GitHub Pages did not serve ${channel} for ${commit}. Check the Pages deployment before retrying.`);
+}
+
+function releaseBranchTip() {
+  const listing = gitText(['ls-remote', publicRepo, pagesRef]);
+  if (!listing) return null;
+  const [tip] = listing.split(/\s+/);
+  git(['fetch', '--quiet', '--no-tags', publicRepo, tip]);
+  return tip;
+}
+
+function verifyStagingTree(tip, commit, assets) {
+  if (!tip || gitText(['show', `${tip}:staging/release.json`]) !== manifest('staging', commit).trim()) {
+    throw Error('Production requires this exact revision to be deployed to staging.');
+  }
+  for (const [name, contents] of assets) {
+    if (!git(['show', `${tip}:staging/${name}`]).equals(contents)) {
+      throw Error(`Staging asset differs from the approved revision: ${name}`);
+    }
+  }
+}
+
+function addToIndex(index, path, contents) {
+  const blob = gitText(['hash-object', '-w', '--stdin'], { input: contents });
+  git(['update-index', '--add', '--cacheinfo', `100644,${blob},${path}`], index);
+}
+
+async function publish(channel, commit, assets) {
+  const tip = releaseBranchTip();
+  const prefix = channel === 'staging' ? 'staging/' : '';
+  if (channel === 'production') {
+    verifyStagingTree(tip, commit, assets);
+    await waitForSite('staging', commit);
+  }
+
+  const temp = mkdtempSync(join(tmpdir(), 'cloverpost-pages-'));
+  try {
+    const index = { env: { ...process.env, GIT_INDEX_FILE: join(temp, 'index') } };
+    if (tip) git(['read-tree', tip], index);
+    for (const [name, contents] of assets) addToIndex(index, prefix + name, contents);
+    addToIndex(index, prefix + 'release.json', manifest(channel, commit));
+    addToIndex(index, '.nojekyll', '');
+    const tree = gitText(['write-tree'], index);
+    if (!tip || tree !== gitText(['rev-parse', `${tip}^{tree}`])) {
+      const parent = tip ? ['-p', tip] : [];
+      const release = gitText([
+        '-c', 'user.name=Cloverpost Release',
+        '-c', 'user.email=cloverpost-release@users.noreply.github.com',
+        'commit-tree', tree, ...parent,
+        '-m', `Publish ${channel} ${commit.slice(0, 12)}`,
+        '-m', `Guide: cloverpost-release | Publish ${channel}\n\nServe the static game from source ${commit}.\n\n* ${prefix}release.json\n  Records the release channel and exact source revision.`,
+      ]);
+      // A racing branch update rejects this non-forced push.
+      git(['push', publicRepo, `${release}:${pagesRef}`], { stdio: 'inherit' });
+    }
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+  await waitForSite(channel, commit);
+}
+
+try {
+  if (extra.length || !['check', 'build', 'staging', 'production'].includes(command)) {
+    throw Error('Usage: node scripts/release.mjs check|build|staging|production');
+  }
+  if (command === 'check') {
+    syntaxCheck(new Map(assetNames.map((name) => [name, readFileSync(`site/${name}`)])));
+    console.log('Browser modules passed syntax checks.');
+  } else {
+    const commit = gitText(['rev-parse', '--verify', 'HEAD']);
+    const assets = committedAssets(commit);
+    syntaxCheck(assets);
+    if (command === 'build') {
+      mkdirSync('dist', { recursive: true });
+      for (const [name, contents] of assets) writeFileSync(`dist/${name}`, contents);
+      writeFileSync('dist/release.json', manifest('build', commit));
+      console.log(`Built ${commit} into dist/.`);
+    } else {
+      await publish(command, commit, assets);
+    }
+  }
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}
