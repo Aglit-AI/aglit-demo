@@ -94,7 +94,15 @@ const shelf = Object.entries(crops).map(([id, crop]) => {
   return { id, select, stock, buy };
 });
 
+function needsWater(bed) {
+  return bed !== null && !bed.watered && bed.growth < crops[bed.crop].days;
+}
+
 function render() {
+  const dryBeds = farm.beds.filter(needsWater).length;
+  const waterAll = $('#water-all');
+  waterAll.disabled = dryBeds === 0;
+  waterAll.textContent = dryBeds ? `Water dry beds (${dryBeds})` : 'Water dry beds';
   $('#day').textContent = farm.day;
   $('#coins').textContent = farm.coins;
   $('#score').textContent = `${farm.sold} / ${ferryOrder}`;
@@ -161,6 +169,13 @@ function tend(index) {
 function report(message) {
   status.textContent = message;
 }
+
+$('#water-all').addEventListener('click', () => {
+  const dryBeds = farm.beds.filter(needsWater);
+  if (!dryBeds.length) return;
+  for (const bed of dryBeds) bed.watered = true;
+  update(`Watered ${dryBeds.length} ${dryBeds.length === 1 ? 'bed' : 'beds'}.`);
+});
 
 $('#sleep').addEventListener('click', () => {
   farm.day += 1;

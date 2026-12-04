@@ -115,7 +115,16 @@ canvas { display: block; width: 100%; aspect-ratio: 320 / 198; image-rendering: 
 .primary:hover:enabled { background: #38674d; }
 .primary:disabled { background: #e2e5d4; border-color: var(--line); color: #5a6a60; }
 .next span { font-size: 1.3rem; }
-.status { margin: 8px 0 0; padding: 4px 2px; min-height: 2.6em; color: var(--ink); font-size: .89rem; }
+.bed-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 8px 0 0;
+}
+.status { flex: 1 1 185px; margin: 0; padding: 4px 2px; color: var(--ink); font-size: .89rem; }
+.water-all { font-size: .84rem; }
 
 .journal { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; align-self: start; }
 .order, .seed-shelf, .crate { padding: 16px 18px; }
@@ -155,7 +164,7 @@ footer { display: flex; justify-content: space-between; margin-top: 12px; color:
   .plots { left: 24%; width: 55%; top: 39%; height: 54%; gap: 4%; }
   .farm-controls { padding: 6px; }
   .tools { gap: 1px; }
-  .status { min-height: 2.7em; margin-top: 5px; }
+  .bed-status { margin-top: 5px; }
 }
 
 @media (max-width: 420px) {
