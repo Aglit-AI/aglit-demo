@@ -1,5 +1,6 @@
 import { drawWorld } from './art.js';
 import { endlessLevel, groundHeight, levels } from './levels.js';
+import { readRecord, writeRecord } from './records.js';
 
 const canvas = document.querySelector('#world');
 const ctx = canvas.getContext('2d');
@@ -29,7 +30,7 @@ const keyboard = new Set();
 const pointers = new Map();
 const player = { x: 68, y: groundHeight, dx: 0, dy: 0, face: 1, grounded: true, stride: 0 };
 
-let best = savedBest();
+let best = readRecord(bestKey);
 let mode = savedMode();
 let run = load();
 let level = currentLevel();
@@ -45,24 +46,10 @@ function freshRun() {
   return { stage: 0, sparks: [], checkpoint: false, complete: false };
 }
 
-function savedBest() {
-  try {
-    const value = Number(localStorage.getItem(bestKey));
-    if (Number.isSafeInteger(value) && value >= 0) return value;
-  } catch {
-    // The record stays in memory when browser storage is unavailable.
-  }
-  return 0;
-}
-
 function rememberBest() {
   if (mode !== 'endless' || run.stage <= best) return;
   best = run.stage;
-  try {
-    localStorage.setItem(bestKey, String(best));
-  } catch {
-    // The in-memory record remains visible for this session.
-  }
+  writeRecord(bestKey, best);
 }
 
 function savedMode() {
