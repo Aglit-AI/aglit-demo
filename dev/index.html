@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jump across the ravine with Lucas and bring the beacons back to life.">
+  <title>Lantern Line</title>
+  <meta name="dev-commit" content="4df0b3e44a8d760a16226fdc7bbb23bbb48a3346">
+  <meta name="dev-fingerprints" content="0f3fcad871641105a36796492cbb05a0c6ac5b66d4864e0335959125aff8f35e 22ee49576a97950e15652d3d47bc1e658479ef569f0e7cce9a07ac65e16ec28d 738cb0964600bde96bffef60f5a2c2cb1264201137e6c5d75482b73b3f820d6d">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./assets/4df0b3e44a8d760a16226fdc7bbb23bbb48a3346/styles.css">
+  <script src="./assets/4df0b3e44a8d760a16226fdc7bbb23bbb48a3346/game.js" type="module"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <p class="byline"><img src="./assets/4df0b3e44a8d760a16226fdc7bbb23bbb48a3346/lucas.png" alt="" width="32" height="32"> A Lucas adventure</p>
+        <h1>Lantern Line</h1>
+      </div>
+      <button class="quiet" type="button" id="restart">Restart run</button>
+    </header>
+
+    <div class="run-modes" role="group" aria-label="Run mode">
+      <button class="quiet" type="button" data-mode="story" aria-pressed="true">Story</button>
+      <button class="quiet" type="button" data-mode="endless" aria-pressed="false">Endless Run</button>
+      <p id="personal-best" hidden></p>
+    </div>
+
+    <section class="game" aria-label="Lantern Line game">
+      <header class="hud">
+        <div><span id="stage-count">Route 1 / 2</span><strong id="route">The Ravine</strong></div>
+        <div class="sparks"><span class="spark-icon" aria-hidden="true">✦</span><div><strong id="count">0 / 3</strong><span>Lantern sparks</span></div></div>
+      </header>
+      <div class="world">
+        <canvas id="world" width="560" height="320" tabindex="0"
+          aria-label="Platform game. Use arrow keys to move and Space to jump."
+          aria-describedby="instructions"></canvas>
+        <div id="ending" class="ending" hidden>
+          <h2 id="end-title">Both beacons are lit.</h2>
+          <p id="end-summary">The Lantern Line is open again.</p>
+          <button class="action" type="button" id="again">Play again</button>
+        </div>
+      </div>
+      <p class="status" id="status" role="status">Collect three sparks and reach the beacon.</p>
+      <div class="controls" aria-label="Touch controls">
+        <div class="direction-buttons">
+          <button type="button" data-key="left" aria-label="Move left">←</button>
+          <button type="button" data-key="right" aria-label="Move right">→</button>
+        </div>
+        <button class="action" type="button" data-key="jump">Jump</button>
+      </div>
+    </section>
+
+    <footer>
+      <p id="instructions">Move with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>. Jump with <kbd>Space</kbd>.</p>
+      <p id="release"></p>
+    </footer>
+  </main>
+</body>
+</html>
