@@ -1,4 +1,5 @@
 import { drawWorld } from './art.js';
+import { followRelease } from './dev-preview.js';
 import { endlessLevel, groundHeight, levels } from './levels.js';
 import { readRecord, writeRecord } from './records.js';
 
@@ -41,6 +42,7 @@ let jumpBuffer = 0;
 let grace = 0;
 let nearBeacon = false;
 let frameTime = 0;
+let draw = drawWorld;
 
 function freshRun() {
   return { stage: 0, sparks: [], checkpoint: false, complete: false };
@@ -344,47 +346,11 @@ function render(now) {
     }
     remainder -= step;
   }
-  drawWorld(ctx, level, run, player, lucas, viewWidth, Math.round(camera), frameTime);
+  draw(ctx, level, run, player, lucas, viewWidth, Math.round(camera), frameTime);
   requestAnimationFrame(render);
 }
 
 enterRoute(openingMessage());
 requestAnimationFrame(render);
 
-const releaseLabel = document.querySelector('#release');
-const devCommit = document.querySelector('meta[name="dev-commit"]').content;
-const revisionPattern = /^[a-f0-9]{40}$/;
-
-async function loadRelease() {
-  try {
-    const manifestUrl = new URL('./release.json', location.href);
-    if (devCommit) manifestUrl.searchParams.set('check', String(Date.now()));
-    const response = await fetch(manifestUrl, { cache: 'no-store', signal: AbortSignal.timeout(5_000) });
-    if (!response.ok) return;
-    const release = await response.json();
-    if (!revisionPattern.test(release.commit)) return;
-
-    if (devCommit) {
-      if (release.channel !== 'dev' || release.commit === devCommit) return;
-      const page = new URL(location.href);
-      if (page.searchParams.get('build') === release.commit) return;
-      page.searchParams.set('build', release.commit);
-      location.replace(page);
-    } else if (['build', 'staging', 'production'].includes(release.channel)) {
-      releaseLabel.textContent = `${release.channel} · ${release.commit.slice(0, 7)}`;
-    }
-  } catch {
-    // Keep the current game playable while Pages is unavailable.
-  }
-}
-
-if (revisionPattern.test(devCommit)) {
-  releaseLabel.textContent = `dev · ${devCommit.slice(0, 7)}`;
-  window.setInterval(() => {
-    if (document.visibilityState === 'visible') void loadRelease();
-  }, 15_000);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void loadRelease();
-  });
-}
-void loadRelease();
+followRelease((nextDraw) => { draw = nextDraw; });

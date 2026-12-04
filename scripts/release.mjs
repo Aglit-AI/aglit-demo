@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -7,7 +8,7 @@ import { setTimeout } from 'node:timers/promises';
 const publicRepo = 'git@github.com:Aglit-AI/aglit-demo.git';
 const publicSite = 'https://aglit-ai.github.io/aglit-demo/';
 const pagesRef = 'refs/heads/gh-pages';
-const assetNames = ['index.html', 'styles.css', 'game.js', 'art.js', 'levels.js', 'records.js', 'lucas.png', 'lucas-sprites.png'];
+const assetNames = ['index.html', 'styles.css', 'game.js', 'dev-preview.js', 'art.js', 'levels.js', 'records.js', 'lucas.png', 'lucas-sprites.png'];
 const retiredAsset = 'crops.js';
 const [command, ...extra] = process.argv.slice(2);
 
@@ -35,8 +36,21 @@ function committedAssets(commit) {
   }));
 }
 
-function manifest(channel, commit) {
-  return JSON.stringify({ channel, commit, assets: assetNames }) + '\n';
+function manifest(channel, commit, hot) {
+  return JSON.stringify({ channel, commit, assets: assetNames, hot }) + '\n';
+}
+
+function devFingerprints(assets) {
+  const core = createHash('sha256');
+  let css;
+  let art;
+  for (const [name, contents] of assets) {
+    const digest = createHash('sha256').update(contents).digest('hex');
+    if (name === 'styles.css') css = digest;
+    else if (name === 'art.js') art = digest;
+    else core.update(name + ':' + digest + '\n');
+  }
+  return [core.digest('hex'), css, art];
 }
 
 function channelDirectory(channel) {
@@ -45,17 +59,20 @@ function channelDirectory(channel) {
 
 function outputFiles(channel, commit, assets) {
   const files = new Map(assets);
-  if (channel === 'dev') {
+  const hot = channel === 'dev' ? devFingerprints(assets) : undefined;
+  if (hot) {
     const version = `assets/${commit}/`;
     const html = assets.get('index.html').toString('utf8');
     const marker = '<meta name="dev-commit" content="">';
-    if (!html.includes(marker)) throw Error('Missing Dev build marker in index.html.');
+    const fingerprintsMarker = '<meta name="dev-fingerprints" content="">';
+    if (!html.includes(marker) || !html.includes(fingerprintsMarker)) throw Error('Missing Dev build markers in index.html.');
     files.clear();
     for (const [name, contents] of assets) files.set(version + name, contents);
     files.set('index.html', html.replace(marker, `<meta name="dev-commit" content="${commit}">`)
+      .replace(fingerprintsMarker, `<meta name="dev-fingerprints" content="${hot.join(' ')}">`)
       .replace(/\.\/(styles\.css|game\.js|lucas\.png)"/g, (_match, name) => `./${version}${name}"`));
   }
-  files.set('release.json', manifest(channel, commit));
+  files.set('release.json', manifest(channel, commit, hot));
   return files;
 }
 
