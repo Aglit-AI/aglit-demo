@@ -21,4 +21,4 @@ When GitHub Pages is enabled, the demo has two public channels:
 - [Staging](https://aglit-ai.github.io/aglit-demo/staging/) shows the candidate for review.
 - [Production](https://aglit-ai.github.io/aglit-demo/) shows the approved release.
 
-Production here refers to the public game's release channel. The Aglit team and devices are configured separately in Aglit.
+Register the [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) on an authorized device in the Production Demo Team. The two GitHub Pages URLs are release channels for the game.
