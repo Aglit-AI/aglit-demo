@@ -161,7 +161,7 @@ try {
     syntaxCheck(assets);
     if (command === 'build' || command === 'dev-build') {
       const channel = command === 'dev-build' ? 'dev' : 'build';
-      const directory = join('dist', channelDirectory(channel));
+      const directory = channel === 'dev' ? join('dist', 'dev') : 'dist';
       rmSync(join(directory, retiredAsset), { force: true });
       for (const [name, contents] of outputFiles(channel, commit, assets)) {
         const path = join(directory, name);

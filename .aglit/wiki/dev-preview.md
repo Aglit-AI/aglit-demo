@@ -9,6 +9,16 @@ Open the [Dev preview](https://aglit-ai.github.io/aglit-demo/dev/) before pushin
 
 GitHub Pages serves static files. The loop follows committed, pushed changes and includes the time Pages needs to publish them. A reload resumes from the game’s saved progress.
 
+## Connect the branch
+
+In the Production Demo Team, register the repository's `dev-swarm` branch on its authorized pipeline controller:
+
+```sh
+aglit pipelines init --repo git@github.com:Aglit-AI/aglit-demo.git --branch dev-swarm
+```
+
+Use the existing team runner with open-source repository write access through its approved credential store. Keep the Dev recipe on `dev-swarm`. Use the release branch for staging and production.
+
 ## Check locally
 
 For quick checks while editing, serve `site/` as shown in the [README](../../README.md). Reload the browser after an edit.
