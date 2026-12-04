@@ -29,17 +29,22 @@ export function followRelease(updateArtwork) {
   const meta = document.querySelector('meta[name="dev-commit"]');
   let commit = meta.content;
   const dev = revisionPattern.test(commit);
+  const live = document.querySelector('meta[name="live-preview"]');
   const fingerprints = document.querySelector('meta[name="dev-fingerprints"]').content.split(' ');
   const [core] = fingerprints;
   let [, css, art] = fingerprints;
   let checking = false;
+  let checkAgain = false;
 
   function showRevision(channel, revision) {
     label.textContent = channel + ' · ' + revision.slice(0, 7);
   }
 
   async function checkRelease() {
-    if (checking) return;
+    if (checking) {
+      checkAgain = true;
+      return;
+    }
     checking = true;
     try {
       const manifestUrl = new URL('./release.json', location.href);
@@ -82,19 +87,29 @@ export function followRelease(updateArtwork) {
       [css, art] = [nextCss, nextArt];
       commit = release.commit;
       meta.content = commit;
-      showRevision('dev', commit);
+      showRevision(live ? 'live dev' : 'dev', commit);
     } catch {
-      // Keep playing while Pages publishes. The next check can retry.
+      // Keep playing while the latest snapshot becomes available.
     } finally {
       checking = false;
+      if (checkAgain) {
+        checkAgain = false;
+        void checkRelease();
+      }
     }
   }
 
   if (dev) {
-    showRevision('dev', commit);
+    showRevision(live ? 'live dev' : 'dev', commit);
     const checkVisible = () => {
       if (document.visibilityState === 'visible') void checkRelease();
     };
+    if (live) {
+      const updates = new EventSource(new URL('./events', location.href));
+      updates.onmessage = ({ data }) => {
+        if (checking || data !== commit) checkVisible();
+      };
+    }
     window.setInterval(checkVisible, updateInterval);
     document.addEventListener('visibilitychange', checkVisible);
   }

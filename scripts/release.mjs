@@ -166,10 +166,13 @@ async function publish(channel, commit, assets) {
 }
 
 try {
-  if (extra.length || !['check', 'build', 'dev-build', 'dev', 'staging', 'production'].includes(command)) {
-    throw Error('Usage: node scripts/release.mjs check|build|dev-build|dev|staging|production');
+  if (extra.length || !['check', 'build', 'dev-build', 'dev', 'staging', 'production', 'live'].includes(command)) {
+    throw Error('Usage: node scripts/release.mjs check|build|dev-build|dev|staging|production|live');
   }
-  if (command === 'check') {
+  if (command === 'live') {
+    const { serveLivePreview } = await import('./live-preview.mjs');
+    await serveLivePreview(assetNames, outputFiles);
+  } else if (command === 'check') {
     syntaxCheck(new Map(assetNames.map((name) => [name, readFileSync(`site/${name}`)])));
     console.log('Browser modules passed syntax checks.');
   } else {
