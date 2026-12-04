@@ -1,6 +1,6 @@
 # Lantern Line
 
-Lantern Line is an original side-scrolling platformer featuring Aglit’s Lucas avatar. Cross two moonlit routes, collect three sparks on each route, and relight the beacons. It runs in the browser with keyboard and touch controls and saves progress to that browser.
+Lantern Line is an original side-scrolling platformer featuring Aglit’s Lucas avatar. Cross two moonlit routes, collect three sparks on each route, and relight the beacons. Play **Endless Run** for a new crossing after every beacon. A fall ends that run. The game runs in the browser with keyboard and touch controls and saves progress to that browser.
 
 ## Play locally
 

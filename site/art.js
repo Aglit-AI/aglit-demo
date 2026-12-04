@@ -148,7 +148,7 @@ export function drawWorld(ctx, level, run, player, sprite, width, camera, phase)
   ctx.translate(-camera, 0);
   for (const [x, size] of level.ground) platform(ctx, x, groundHeight, size, 60, palette);
   for (const [x, y, size] of level.ledges) platform(ctx, x, y, size, 13, palette);
-  drawCheckpoint(ctx, level.checkpoint, run.checkpoint);
+  if (level.checkpoint !== undefined) drawCheckpoint(ctx, level.checkpoint, run.checkpoint);
   drawBeacon(ctx, level.beacon, run.sparks.length === level.sparks.length, phase);
   level.sparks.forEach(([x, y], index) => {
     if (!run.sparks.includes(index)) drawSpark(ctx, x, y, phase + index * 10);

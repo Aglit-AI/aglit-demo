@@ -19,6 +19,11 @@
       <button class="quiet" type="button" id="restart">Restart run</button>
     </header>
 
+    <div class="run-modes" role="group" aria-label="Run mode">
+      <button class="quiet" type="button" data-mode="story" aria-pressed="true">Story</button>
+      <button class="quiet" type="button" data-mode="endless" aria-pressed="false">Endless Run</button>
+    </div>
+
     <section class="game" aria-label="Lantern Line game">
       <header class="hud">
         <div><span id="stage-count">Route 1 / 2</span><strong id="route">The Ravine</strong></div>
@@ -29,8 +34,8 @@
           aria-label="Platform game. Use arrow keys to move and Space to jump."
           aria-describedby="instructions"></canvas>
         <div id="ending" class="ending" hidden>
-          <h2>Both beacons are lit.</h2>
-          <p>The Lantern Line is open again.</p>
+          <h2 id="end-title">Both beacons are lit.</h2>
+          <p id="end-summary">The Lantern Line is open again.</p>
           <button class="action" type="button" id="again">Play again</button>
         </div>
       </div>
