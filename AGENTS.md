@@ -7,7 +7,7 @@ Cloverpost is a static browser farming game and a public Aglit walkthrough. Make
 - `site/index.html` and `site/styles.css` own the interface. `site/game.js` owns gameplay, browser saves, and controls.
 - `site/crops.js` holds crop names, starting stock, values, and growth times. `site/art.js` draws the original pixel art.
 - `.aglit/repo.yaml` sets `main` as the review base and `dev-swarm` as the integration branch. `.aglit/wiki/` supplies the Aglit Wiki tab.
-- `.aglit/pipelines.yaml` defines the build, staging, and approval-gated production stages. `scripts/release.mjs` checks modules, builds static files, and publishes the two game channels.
+- The [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) defines the build, preview, and approval-gated production stages. Register that branch on an authorized device in the Production Demo Team. `scripts/release.mjs` packages and publishes the static game.
 
 In Aglit, open the registered project from the project picker. Edit that shared folder and run Git from its source computer. See the [project setup](.aglit/wiki/setup.md) for registration and sync.
 
