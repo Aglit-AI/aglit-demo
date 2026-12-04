@@ -5,9 +5,9 @@ description: Build the integration branch on an Aglit device and keep an open br
 tags: [dev, review, pipelines, pages]
 ---
 
-Open the [Dev preview](https://aglit-ai.github.io/aglit-demo/dev/) before pushing a small change to `dev-swarm`. The branch’s Aglit pipeline builds the committed files, publishes only the Dev directory, and verifies the commit served there. The visible browser checks for a new Dev release every 15 seconds and reloads after GitHub Pages serves it. The footer shows the rendered commit. Browser saves are scoped to the Dev URL.
+Open the [Dev preview](https://aglit-ai.github.io/aglit-demo/dev/) before pushing a small change to `dev-swarm`. The branch’s Aglit pipeline builds the committed files, publishes only the Dev directory, and verifies the commit served there. The visible browser checks every 15 seconds. When Pages serves a new build, stylesheet and artwork module changes apply in place without resetting Lucas or the current route. Changes to gameplay code, levels, HTML or other assets reload the page and resume saved progress. The footer shows the rendered commit. Browser saves are scoped to the Dev URL.
 
-GitHub Pages serves static files. The loop follows committed, pushed changes and includes the time Pages needs to publish them. A reload resumes from the game’s saved progress.
+GitHub Pages serves static files. Updates follow pushed commits. Allow time for the Aglit device to pick up the commit, build it and publish it to Pages.
 
 ## Connect the branch
 
@@ -30,4 +30,4 @@ node scripts/release.mjs dev-build
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-Open [the local Dev package](http://127.0.0.1:4173/dev/). Build a new commit and watch the footer change. The release to the public staging URL and approved production promotion are covered in [Releases](releases.md).
+Open [the local Dev package](http://127.0.0.1:4173/dev/). Build a new commit with a visible change in styles.css or art.js. Keep the Dev tab open, move Lucas away from the start and watch for the visual change and the new footer revision. Confirm that the same tab keeps Lucas at his current position. A gameplay change should reload and restore saved progress. The release to the public staging URL and approved production promotion are covered in [Releases](releases.md).
