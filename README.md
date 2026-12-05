@@ -32,6 +32,19 @@ xcrun simctl launch booted ai.aglit.world.demo
 
 The app bundles the game and plays offline. Progress is saved in the app's web view. Rebuild to pick up source changes.
 
+## Run the Android emulator app
+
+With an existing Android emulator, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0, run from the repository root:
+
+```sh
+sh android/build-emulator.sh
+adb devices
+adb -s EMULATOR_SERIAL install -r dist/android/AglitWorld.apk
+adb -s EMULATOR_SERIAL shell am start -n ai.aglit.world.demo/.AglitWorldActivity
+```
+
+Replace `EMULATOR_SERIAL` with the booted emulator's serial. The debug build bundles the game, plays offline and keeps its progress in the app. Rebuild after editing the game.
+
 ## Run the Aglit demo
 
 Read [AGENTS.md](AGENTS.md) before editing. The [demo walkthrough](.aglit/wiki/index.md) covers project sync, Review, Wiki, Pipelines, and device control. Use the [device walkthrough](.aglit/wiki/devices.md) to play the same candidate on desktop, iPhone, and Android.
