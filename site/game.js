@@ -16,7 +16,9 @@ const again = document.querySelector('#again');
 const touchButtons = document.querySelectorAll('[data-key]');
 const lucas = new Image();
 lucas.src = new URL('./lucas-sprites.png', import.meta.url);
-const saveKey = 'lantern-line:v1:' + location.pathname.replace(/index\.html$/, '');
+const bundled = location.protocol === 'file:';
+const savePath = bundled ? '/ios/' : location.pathname.replace(/index\.html$/, '');
+const saveKey = 'lantern-line:v1:' + savePath;
 const bestKey = saveKey + ':best';
 const runKey = saveKey + ':endless';
 const screenHeight = 320;
@@ -287,6 +289,6 @@ if (import.meta.hot) {
   import.meta.hot.accept('./art.js', (artwork) => {
     if (artwork) draw = artwork.drawWorld;
   });
-} else {
+} else if (!bundled) {
   followRelease((nextDraw) => { draw = nextDraw; });
 }

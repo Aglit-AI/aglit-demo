@@ -13,6 +13,25 @@ npm run dev
 
 Open [Local Dev](http://127.0.0.1:5173/dev/). Styles and artwork update as you save. HTML and gameplay edits reload the page and restore saved progress. Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Reloading restores the current route and collected sparks.
 
+## Run the iPhone Simulator app
+
+On a Mac with Xcode and an installed iPhone simulator runtime, build the native wrapper from the repository root:
+
+```sh
+npm ci
+node ios/build-web.mjs
+sh ios/build-simulator.sh
+```
+
+After booting an iPhone simulator in Xcode, install and launch the app:
+
+```sh
+xcrun simctl install booted dist/ios/AglitWorld.app
+xcrun simctl launch booted ai.aglit.world.demo
+```
+
+The app bundles the game and plays offline. Progress is saved in the app's web view. Rebuild to pick up source changes.
+
 ## Run the Aglit demo
 
 Read [AGENTS.md](AGENTS.md) before editing. The [demo walkthrough](.aglit/wiki/index.md) covers project sync, Review, Wiki, Pipelines, and device control. Use the [device walkthrough](.aglit/wiki/devices.md) to play the same candidate on desktop, iPhone, and Android.
