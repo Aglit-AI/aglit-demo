@@ -11,6 +11,6 @@ On the approved source computer, use the team’s existing checkout or create it
 aglit repos register ./aglit-demo --team TEAM_ID
 ```
 
-Use the target team’s identifier locally. Keep source access limited to the intended team and keep the source computer online. On another authorized computer, open the registered project through Aglit. Check that a saved change to `site/crops.js` appears in the second computer’s project view before pushing it. On mobile, open the shared folder from **Files** in Aglit where available.
+Use the target team’s identifier locally. Keep source access limited to the intended team and keep the source computer online. On another authorized computer, open the registered project through Aglit. Check that a saved change to `site/levels.js` appears in the second computer’s project view before pushing it. On mobile, open the shared folder from **Files** in Aglit where available.
 
 On the project screen, use **Review** for the `dev-swarm` comparison against `main`, **Wiki** for these pages, and **Pipelines** for the device’s release run. The [Aglit docs](https://aglit.ai/docs) cover project setup and device enrollment.
