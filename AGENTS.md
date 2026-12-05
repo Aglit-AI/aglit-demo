@@ -15,7 +15,7 @@ Open the registered project from the Aglit project picker. Edit the shared folde
 ## Verify and review
 
 1. Start the live dev server as shown in the [README](README.md). Run `node scripts/release.mjs check` for a targeted syntax check.
-2. Open the game and collect three sparks. Reload to check saved progress, then light the beacon to advance to the next crossing. Fall to check the run summary and select **Play again**. Verify the personal best survives a restart. Use the [device walkthrough](.aglit/wiki/devices.md) to check touch and small screens.
+2. Open the game and start a run. Collect sparks, cross a gap, and fall to check the run summary. Select **Play again** and verify the personal best survives a reload. Use the [device walkthrough](.aglit/wiki/devices.md) to check touch and small screens.
 3. Commit only your changes on `dev-swarm`. Include a review guide like the one below, then open or update the pull request to `main`.
 
    ```text

@@ -60,27 +60,36 @@ function channelDirectory(channel) {
 function outputFiles(channel, commit, assets) {
   const files = new Map(assets);
   const hot = channel === 'dev' ? devFingerprints(assets) : undefined;
-  if (hot) {
+  if (channel !== 'build') {
     const version = `assets/${commit}/`;
-    const html = assets.get('index.html').toString('utf8');
-    const marker = '<meta name="dev-commit" content="">';
-    const fingerprintsMarker = '<meta name="dev-fingerprints" content="">';
-    if (!html.includes(marker) || !html.includes(fingerprintsMarker)) throw Error('Missing Dev build markers in index.html.');
+    let html = assets.get('index.html').toString('utf8');
+    if (hot) {
+      const marker = '<meta name="dev-commit" content="">';
+      const fingerprintsMarker = '<meta name="dev-fingerprints" content="">';
+      if (!html.includes(marker) || !html.includes(fingerprintsMarker)) throw Error('Missing Dev build markers in index.html.');
+      html = html.replace(marker, `<meta name="dev-commit" content="${commit}">`)
+        .replace(fingerprintsMarker, `<meta name="dev-fingerprints" content="${hot.join(' ')}">`);
+    }
     files.clear();
     for (const [name, contents] of assets) files.set(version + name, contents);
-    files.set('index.html', html.replace(marker, `<meta name="dev-commit" content="${commit}">`)
-      .replace(fingerprintsMarker, `<meta name="dev-fingerprints" content="${hot.join(' ')}">`)
-      .replace(/\.\/(styles\.css|game\.js|lucas\.png)"/g, (_match, name) => `./${version}${name}"`));
+    files.set('index.html', html.replace(/\.\/(styles\.css|game\.js|lucas\.png)"/g,
+      (_match, name) => `./${version}${name}"`));
   }
   files.set('release.json', manifest(channel, commit, hot));
   return files;
 }
 
-async function devPageMatches(commit) {
-  const pageUrl = new URL('dev/', publicSite);
+async function publishedPageMatches(channel, commit) {
+  const pageUrl = new URL(channelDirectory(channel), publicSite);
   pageUrl.searchParams.set('build', commit);
   const response = await fetch(pageUrl, { signal: AbortSignal.timeout(5_000) });
-  return response.ok && (await response.text()).includes(`<meta name="dev-commit" content="${commit}">`);
+  if (!response.ok) return false;
+  const html = await response.text();
+  const modulePath = `./assets/${commit}/game.js`;
+  if (!html.includes(`src="${modulePath}"`)) return false;
+  if (channel === 'dev' && !html.includes(`<meta name="dev-commit" content="${commit}">`)) return false;
+  const module = await fetch(new URL(modulePath, pageUrl), { signal: AbortSignal.timeout(5_000) });
+  return module.ok;
 }
 
 async function waitForSite(channel, commit) {
@@ -92,7 +101,7 @@ async function waitForSite(channel, commit) {
       if (response.ok) {
         const release = await response.json();
         if (release.channel === channel && release.commit === commit &&
-            (channel !== 'dev' || await devPageMatches(commit))) {
+            await publishedPageMatches(channel, commit)) {
           console.log(`Live ${channel} verified for ${commit}: ${new URL(directory, publicSite)}`);
           return;
         }
@@ -117,8 +126,8 @@ function verifyStagingTree(tip, commit, assets) {
   if (!tip || gitText(['show', `${tip}:staging/release.json`]) !== manifest('staging', commit).trim()) {
     throw Error('Production requires this exact revision to be deployed to staging.');
   }
-  for (const [name, contents] of assets) {
-    if (!git(['show', `${tip}:staging/${name}`]).equals(contents)) {
+  for (const [name, contents] of outputFiles('staging', commit, assets)) {
+    if (!git(['show', `${tip}:staging/${name}`]).equals(Buffer.from(contents))) {
       throw Error(`Staging asset differs from the approved revision: ${name}`);
     }
   }
