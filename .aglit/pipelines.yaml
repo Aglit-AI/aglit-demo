@@ -1,0 +1,11 @@
+version: 1
+name: Aglit World Dev
+description: Follow the integration branch on the public Dev URL.
+stages:
+  - id: build
+    name: Build Dev preview
+    command: node scripts/release.mjs dev-build
+  - id: dev
+    name: Publish Dev preview
+    command: node scripts/release.mjs dev
+    url: https://aglit-ai.github.io/aglit-demo/dev/

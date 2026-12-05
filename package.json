@@ -1,0 +1,10 @@
+{
+  "name": "aglit-world",
+  "private": true,
+  "scripts": {
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  }
+}
