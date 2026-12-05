@@ -1,11 +1,11 @@
-# Lantern Line agent guide
+# Aglit World agent guide
 
-Lantern Line is an original browser platformer and a public Aglit walkthrough. Aim for changes reviewers can see in the game and verify on a small screen.
+Aglit World is an original browser platformer and a public Aglit walkthrough. Aim for changes reviewers can see in the game and verify on a small screen.
 
 ## Where to work
 
 - `site/index.html` and `site/styles.css` define the interface. `site/game.js` handles movement, collisions, browser saves, and input.
-- `site/levels.js` defines the routes, platforms, sparks, checkpoints, and beacons. `site/art.js` draws the scenery and animates the full-body Lucas sprites in `site/lucas-sprites.png`. The sheet packs one idle frame, eight walk frames, and three jump frames from Aglit’s Lucas pixel art into 64 px cells.
+- `site/levels.js` defines the routes, platforms, sparks, and beacons. `site/art.js` draws the scenery and animates the full-body Lucas sprites in `site/lucas-sprites.png`. The sheet packs one idle frame, eight walk frames, and three jump frames from Aglit’s Lucas pixel art into 64 px cells.
 - `site/records.js` persists the Endless Run personal best.
 - `.aglit/repo.yaml` sets `main` as the review base and `dev-swarm` as the integration branch. `.aglit/wiki/` supplies the Aglit Wiki tab.
 - The [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) defines build, staging, and approval-gated production. Run it from an authorized device in the Production Demo Team. The separate Dev pipeline on `dev-swarm` publishes only the public Dev URL. `scripts/release.mjs` packages and publishes the static game.
@@ -14,8 +14,8 @@ Open the registered project from the Aglit project picker. Edit the shared folde
 
 ## Verify and review
 
-1. Serve `site/` as shown in the [README](README.md). Run `node scripts/release.mjs check` for a targeted syntax check.
-2. Collect the three sparks, activate the checkpoint, fall and respawn, reload, and light the beacon. Repeat on both Story routes. In Endless Run, clear a route, fall, and select Play again. Use the [device walkthrough](.aglit/wiki/devices.md) to check touch and small screens.
+1. Start the live dev server as shown in the [README](README.md). Run `node scripts/release.mjs check` for a targeted syntax check.
+2. Open the game and start a run. Collect sparks, cross a gap, and fall to check the run summary. Select **Play again** and verify the personal best survives a reload. Use the [device walkthrough](.aglit/wiki/devices.md) to check touch and small screens.
 3. Commit only your changes on `dev-swarm`. Include a review guide like the one below, then open or update the pull request to `main`.
 
    ```text

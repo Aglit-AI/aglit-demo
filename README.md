@@ -1,16 +1,36 @@
-# Lantern Line
+# Aglit World
 
-Lantern Line is an original side-scrolling platformer featuring Aglit’s Lucas avatar. Cross two moonlit routes, collect three sparks on each route, and relight the beacons. Play **Endless Run** for a new crossing after every beacon. A fall ends that run, and your personal best stays on this browser after restarting. The game runs in the browser with keyboard and touch controls and saves progress to that browser.
+Aglit World is an original side-scrolling platformer featuring Aglit’s Lucas avatar. The game opens directly into an endless run. Collect three sparks and light the beacon to unlock the next crossing. A fall ends that run, and your personal best stays on this browser after restarting. The game runs in the browser with keyboard and touch controls and saves progress to that browser.
 
 ## Play locally
 
-From the repository root, serve `site/` with a static file server:
+Use Node.js 22.12 or newer. From the repository root, start the live development server:
 
 ```sh
-python3 -m http.server 4173 --bind 127.0.0.1 --directory site
+npm ci
+npm run dev
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173). Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Light the checkpoint to keep your place if you fall or reload.
+Open [Local Dev](http://127.0.0.1:5173/dev/). Styles and artwork update as you save. HTML and gameplay edits reload the page and restore saved progress. Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Reloading restores the current route and collected sparks.
+
+## Run the iPhone Simulator app
+
+On a Mac with Xcode and an installed iPhone simulator runtime, build the native wrapper from the repository root:
+
+```sh
+npm ci
+node ios/build-web.mjs
+sh ios/build-simulator.sh
+```
+
+After booting an iPhone simulator in Xcode, install and launch the app:
+
+```sh
+xcrun simctl install booted dist/ios/AglitWorld.app
+xcrun simctl launch booted ai.aglit.world.demo
+```
+
+The app bundles the game and plays offline. Progress is saved in the app's web view. Rebuild to pick up source changes.
 
 ## Run the Aglit demo
 

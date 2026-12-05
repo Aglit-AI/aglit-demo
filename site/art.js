@@ -93,14 +93,6 @@ function drawSpark(ctx, x, y, phase) {
   ctx.restore();
 }
 
-function drawCheckpoint(ctx, x, active) {
-  const y = groundHeight;
-  rect(ctx, '#b3a7b3', x - 2, y - 41, 3, 41);
-  rect(ctx, active ? '#f4c37b' : '#698293', x + 1, y - 39, 21, 12);
-  rect(ctx, active ? '#ffe2a3' : '#91a6ac', x + 4, y - 37, 6, 2);
-  rect(ctx, '#293e4b', x - 6, y - 4, 11, 4);
-}
-
 function drawBeacon(ctx, x, ready, phase) {
   const y = groundHeight;
   rect(ctx, '#263747', x - 21, y - 6, 42, 6);
@@ -148,7 +140,6 @@ export function drawWorld(ctx, level, run, player, sprite, width, camera, phase)
   ctx.translate(-camera, 0);
   for (const [x, size] of level.ground) platform(ctx, x, groundHeight, size, 60, palette);
   for (const [x, y, size] of level.ledges) platform(ctx, x, y, size, 13, palette);
-  if (level.checkpoint !== undefined) drawCheckpoint(ctx, level.checkpoint, run.checkpoint);
   drawBeacon(ctx, level.beacon, run.sparks.length === level.sparks.length, phase);
   level.sparks.forEach(([x, y], index) => {
     if (!run.sparks.includes(index)) drawSpark(ctx, x, y, phase + index * 10);

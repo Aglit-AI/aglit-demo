@@ -21,7 +21,28 @@ Use the existing team runner with open-source repository write access through it
 
 ## Check locally
 
-For quick checks while editing, serve `site/` as shown in the [README](../../README.md). Reload the browser after an edit.
+Start the server from the shared project folder:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [Local Dev](http://127.0.0.1:5173/dev/). Keep the tab open while saving a change. The server sends updates over a WebSocket as soon as the source changes. Changes to `site/styles.css` and `site/art.js` update in place and preserve Lucas's position. HTML and gameplay changes reload the page and resume saved progress.
+
+The server listens on the source computer's loopback interface. From another authorized computer, use your existing private SSH route. Replace `SOURCE_HOST` with the source computer's SSH destination and open the same Local Dev URL on the client:
+
+```sh
+ssh -N -L 5173:127.0.0.1:5173 SOURCE_HOST
+```
+
+## Share live Dev
+
+On the source computer, run `node scripts/release.mjs live`. The live server listens on loopback port 4199. Point an approved HTTPS tunnel at that port, then open the tunnel's `/dev/` URL on each device. Keep the server and tunnel running for the session. Temporary tunnel URLs can rotate.
+
+The public preview serves only the game assets used by the Pages build. The browser holds an update request open so it can receive the latest game revision as soon as an asset is saved, including edits that have yet to be committed. Styles and artwork hot-update in place. HTML and gameplay edits reload and resume saved progress.
+
+## Check the Dev package
 
 To inspect the same Dev package the pipeline publishes, commit your changes and run:
 

@@ -29,6 +29,7 @@ export function followRelease(updateArtwork) {
   const meta = document.querySelector('meta[name="dev-commit"]');
   let commit = meta.content;
   const dev = revisionPattern.test(commit);
+  const live = document.querySelector('meta[name="live-preview"]');
   const fingerprints = document.querySelector('meta[name="dev-fingerprints"]').content.split(' ');
   const [core] = fingerprints;
   let [, css, art] = fingerprints;
@@ -38,15 +39,18 @@ export function followRelease(updateArtwork) {
     label.textContent = channel + ' · ' + revision.slice(0, 7);
   }
 
-  async function checkRelease() {
+  async function checkRelease(nextRelease) {
     if (checking) return;
     checking = true;
     try {
-      const manifestUrl = new URL('./release.json', location.href);
-      if (dev) manifestUrl.searchParams.set('check', String(Date.now()));
-      const response = await fetch(manifestUrl, { cache: 'no-store', signal: AbortSignal.timeout(5_000) });
-      if (!response.ok) return;
-      const release = await response.json();
+      let release = nextRelease;
+      if (!release) {
+        const manifestUrl = new URL('./release.json', location.href);
+        if (dev) manifestUrl.searchParams.set('check', String(Date.now()));
+        const response = await fetch(manifestUrl, { cache: 'no-store', signal: AbortSignal.timeout(5_000) });
+        if (!response.ok) return;
+        release = await response.json();
+      }
       if (!revisionPattern.test(release.commit)) return;
       if (!dev) {
         if (['build', 'staging', 'production'].includes(release.channel)) showRevision(release.channel, release.commit);
@@ -82,16 +86,39 @@ export function followRelease(updateArtwork) {
       [css, art] = [nextCss, nextArt];
       commit = release.commit;
       meta.content = commit;
-      showRevision('dev', commit);
+      showRevision(live ? 'live dev' : 'dev', commit);
     } catch {
-      // Keep playing while Pages publishes. The next check can retry.
+      // Keep playing while the latest snapshot becomes available.
     } finally {
       checking = false;
     }
   }
 
+  async function watchLive() {
+    const updates = new URL('./updates', location.href);
+    for (;;) {
+      updates.searchParams.set('after', commit);
+      try {
+        const response = await fetch(updates, { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+        if (response.status === 204) continue;
+        if (response.ok) {
+          const previous = commit;
+          await checkRelease(await response.json());
+          if (commit !== previous) continue;
+        }
+      } catch {
+        // Retry after a temporary tunnel or network disconnect.
+      }
+      await new Promise((resolve) => window.setTimeout(resolve, 850));
+    }
+  }
+
   if (dev) {
-    showRevision('dev', commit);
+    showRevision(live ? 'live dev' : 'dev', commit);
+    if (live) {
+      void watchLive();
+      return;
+    }
     const checkVisible = () => {
       if (document.visibilityState === 'visible') void checkRelease();
     };
