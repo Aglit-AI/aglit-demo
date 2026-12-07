@@ -1,24 +1,60 @@
-# Cloverpost
+# Aglit World
 
-Cloverpost is an original browser farming game for a hands-on Aglit demo. Tend a riverside plot, harvest three crops, and fill the ferry's order. The game uses plain HTML, CSS, JavaScript, and original pixel art. It saves progress in the browser and needs no account.
+Aglit World opens in **Canal Orchard**, a watercolor village built in Blender and played in your browser. Read the four stanzas under the stars, select **Enter the orchard**, and walk Lucas across the bridge with WASD, arrow keys, or the on-screen controls.
 
-## Play locally
+## Play Canal Orchard
 
-From the repository root, serve the `site/` folder with any static file server. For example, with Python 3:
+From the repository root, run `npm ci` and `npm run dev`, then open the printed local address. The default game runs in your browser and does not need Unity. To try the optional Unity version, use `npm run dev:unity` with a licensed Unity 2022.3.22f1 editor. For a custom installation, set `UNITY_EDITOR` to the editor executable. The editable village is in `Art/Canal Orchard.blend`. The existing hosted browser and simulator demos remain the classic platformer, not a Unity WebGL build.
+
+## Play the classic browser game locally
+
+Use Node.js 22.12 or newer. From the repository root, start the live development server:
 
 ```sh
-python3 -m http.server 4173 --bind 127.0.0.1 --directory site
+npm ci
+npm run dev:classic
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173). Select **Plant**, **Water**, or **Harvest**, then choose a bed. A watered crop grows when you select **Next day**. Use **Send to ferry** to sell the harvested crops and buy more seeds.
+Open [Local Dev](http://127.0.0.1:5173/dev/). Styles and artwork update as you save. HTML and gameplay edits reload the page and restore saved progress. Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Reloading restores the current route and collected sparks.
+
+## Run the iPhone Simulator app
+
+On a Mac with Xcode and an installed iPhone simulator runtime, build the native wrapper from the repository root:
+
+```sh
+npm ci
+node ios/build-web.mjs
+sh ios/build-simulator.sh
+```
+
+After booting an iPhone simulator in Xcode, install and launch the app:
+
+```sh
+xcrun simctl install booted dist/ios/AglitWorld.app
+xcrun simctl launch booted ai.aglit.world.demo
+```
+
+The app bundles the game and plays offline. Progress is saved in the app's web view. Rebuild to pick up source changes.
+
+## Run the Android emulator app
+
+With an existing Android emulator, JDK 21, Android SDK Platform 36 and Build Tools 36.0.0, run from the repository root:
+
+```sh
+sh android/build-emulator.sh
+adb devices
+adb -s EMULATOR_SERIAL install -r dist/android/AglitWorld.apk
+adb -s EMULATOR_SERIAL shell am start -n ai.aglit.world.demo/.AglitWorldActivity
+```
+
+Replace `EMULATOR_SERIAL` with the booted emulator's serial. The debug build bundles the game, plays offline and keeps its progress in the app. Rebuild after editing the game.
 
 ## Run the Aglit demo
 
-Read [AGENTS.md](AGENTS.md) before making a change. Follow the [demo walkthrough](.aglit/wiki/index.md) for the shared project, Review, Wiki, Pipelines, and device control. The [device walkthrough](.aglit/wiki/devices.md) has a repeatable mobile playthrough.
+Read [AGENTS.md](AGENTS.md) before editing. The [demo walkthrough](.aglit/wiki/index.md) covers project sync, Review, Wiki, Pipelines, and device control. Use the [device walkthrough](.aglit/wiki/devices.md) to play the same candidate on desktop, iPhone, and Android.
 
-When GitHub Pages is enabled, the demo has two public channels:
-
+- [Dev](https://aglit-ai.github.io/aglit-demo/dev/) follows the `dev-swarm` integration branch after its Aglit pipeline publishes.
 - [Staging](https://aglit-ai.github.io/aglit-demo/staging/) shows the candidate for review.
 - [Production](https://aglit-ai.github.io/aglit-demo/) shows the approved release.
 
-Register the [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) on an authorized device in the Production Demo Team. The two GitHub Pages URLs are release channels for the game.
+Register the [release branch](https://github.com/Aglit-AI/aglit-demo/tree/codex/production-release) on an authorized device in the Production Demo Team. Each Pages URL has its own browser save. The [Dev preview guide](.aglit/wiki/dev-preview.md) covers branch updates and local preview.

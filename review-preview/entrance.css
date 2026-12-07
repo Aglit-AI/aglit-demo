@@ -1,0 +1,8 @@
+#nocturne { box-sizing:border-box; position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none; margin:0; border:0; padding:clamp(24px,7vw,100px); color:#fff0ce; background:linear-gradient(0deg,#101b2ff2 3%,#12283e90 48%,transparent 85%),url('./nocturne.jpg') center / cover; transition:opacity .8s ease,filter .8s ease; }
+#nocturne[open] { display:grid; align-content:end; }
+#nocturne::backdrop { background:transparent; }
+#nocturne.dissolve { opacity:0; filter:blur(7px) saturate(1.8); }
+#nocturne h2 { margin:.35em 0; font:italic clamp(36px,6vw,72px) Georgia,serif; }
+#nocturne p { margin:.8em 0; min-height:3.9em; white-space:pre-line; font:clamp(18px,2.5vw,29px)/1.4 Georgia,serif; }
+#nocturne button { padding:0 20px; font:600 15px system-ui; color:#203244; }
+@media(prefers-reduced-motion:reduce) { #nocturne { transition:none; } }

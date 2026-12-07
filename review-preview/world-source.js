@@ -1,0 +1,62 @@
+import * as T from 'three';
+import {createBackdrop, createHedgerows, createPaint, advanceRiver, drawLucas} from './sketchbook.js';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+const status=document.querySelector('#state'),canvas=document.querySelector('canvas');
+async function start(){const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));const scene=new T.Scene();scene.add(createBackdrop(),createHedgerows());const camera=new T.OrthographicCamera(-10,10,6,-6,.1,130),aim=new T.Vector3(),offset=new T.Vector3(4.8,2.55,18);function resize(){const aspect=innerWidth/innerHeight;let h=aspect<1?Math.max(4.35,2.9/aspect):Math.max(3.6,6.5/aspect);camera.left=-h*aspect;camera.right=h*aspect;camera.top=h;camera.bottom=-h;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)}resize();addEventListener('resize',resize);
+const gltf=await new GLTFLoader().loadAsync('orchard.glb');scene.add(gltf.scene);const actor=new T.Group();actor.position.set(.75,1.14,.05);scene.add(actor);const parts=[],materials=new Map();
+const retiredMarks=new Set(['Azure','Foam','Current']);
+const invisible=new T.MeshBasicMaterial({visible:false});
+function paint(original){
+  if(retiredMarks.has(original.name))return invisible;
+  if(!materials.has(original.name)) materials.set(original.name,createPaint(original.name));
+  return materials.get(original.name);
+}
+gltf.scene.updateMatrixWorld(true);gltf.scene.traverse(obj=>{if(obj.isMesh)obj.material=Array.isArray(obj.material)?obj.material.map(paint):paint(obj.material);if(obj.name.startsWith('Lucas')&&obj.isMesh)parts.push(obj)});const walkers=[];for(const part of parts){actor.attach(part);if(/trouser|boot|sleeve|hand/i.test(part.name))walkers.push([part,part.position.clone(),part.quaternion.clone(),part.position.x<0?-1:1,/sleeve|hand/i.test(part.name)?-1:1]);}if(!parts.length)throw Error('Lucas model was not found');
+drawLucas(actor,parts);
+actor.position.set(-3.75,.47,2.7);
+actor.rotation.y=.30;
+function shadow(x,z,w,d,y){const geo=new T.PlaneGeometry(w,d);const m=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;void main(){float f=1.-smoothstep(.15,.50,length(v-.5));gl_FragColor=vec4(.16,.19,.23,f*.24);}'});const obj=new T.Mesh(geo,m);obj.rotation.x=-Math.PI/2;obj.position.set(x,y,z);scene.add(obj);return obj}const shade=shadow(0,0,1.05,.68,1);for(const [x,y] of [[-8,.7],[-9,5.8],[6,1],[8.6,3],[-7,-4.5],[5.8,-5.9],[-6.6,8],[8.3,12],[-4.2,14]])shadow(x+.4,-y+.1,3.6,2.45,.494);
+const pos=actor.position,keys=new Set(),tapUntil=new Map();const bank=y=>1.75*Math.sin(y*.24)+.52*Math.sin(y*.43+.7);const width=y=>2.15+.26*Math.sin(y*.32);function allowed(x,z){const y=-z;if(Math.abs(x)>10.5||y< -11||y>14)return false;if(Math.abs(x-bank(y))<width(y)+.11&&!(Math.abs(z)<.59&&Math.abs(x)<3.69))return false;return ![[-5.75,3.8,3.55,3.25],[6,7.4,3.1,3],[-6.1,10.8,2.95,2.8],[4.1,14.8,3.7,3.4]].some(([hx,hy,w,d])=>Math.abs(x-hx)<w/2+.2&&Math.abs(y-hy)<d/2+.19)}
+const aliases={w:'ArrowUp',s:'ArrowDown',a:'ArrowLeft',d:'ArrowRight'};
+function key(event){
+  if(document.getElementById('nocturne')?.open)return;
+  const direction=aliases[event.key.toLowerCase()]||event.key;
+  if(!direction.startsWith('Arrow'))return;
+  event.preventDefault();
+  if(event.type==='keydown'){keys.add(direction);if(!event.repeat)tapUntil.set(direction,Infinity)}else keys.delete(direction);
+}
+addEventListener('keydown',key);addEventListener('keyup',key);addEventListener('blur',()=>{keys.clear();tapUntil.clear()});
+for(const button of document.querySelectorAll('[data-dir]')){
+  const direction=button.dataset.dir;
+  button.onpointerdown=event=>{button.setPointerCapture(event.pointerId);keys.add(direction);tapUntil.set(direction,Infinity)};
+  button.onpointerup=button.onpointercancel=()=>keys.delete(direction);
+  button.onclick=event=>{if(event.detail===0)tapUntil.set(direction,Infinity)};
+}
+const right=new T.Vector3(offset.z,0,-offset.x).normalize(),forward=new T.Vector3(-offset.x,0,-offset.z).normalize(),velocity=new T.Vector3(),framing=new T.Vector3();
+let previous=performance.now(),phase=0;
+function frameLucas(){return framing.set(pos.x+(innerWidth<innerHeight?.58:1.6),2.53,pos.z-2.15)}
+aim.copy(frameLucas());status.textContent='';canvas.focus({preventScroll:true});
+function frame(now){
+  requestAnimationFrame(frame);if(document.hidden)return;
+  advanceRiver(now*.001);const dt=Math.min(.08,(now-previous)/1000);previous=now;
+  const active=direction=>{
+    const until=tapUntil.get(direction);
+    if(until===Infinity)tapUntil.set(direction,now+130);
+    return keys.has(direction)||until>now;
+  };
+  velocity.copy(right).multiplyScalar(Number(active('ArrowRight'))-Number(active('ArrowLeft'))).addScaledVector(forward,Number(active('ArrowUp'))-Number(active('ArrowDown')));
+  if(velocity.lengthSq()){
+    velocity.normalize();const nx=pos.x+velocity.x*dt*3.4,nz=pos.z+velocity.z*dt*3.4;
+    if(allowed(nx,nz)){pos.x=nx;pos.z=nz}else{if(allowed(nx,pos.z))pos.x=nx;if(allowed(pos.x,nz))pos.z=nz}
+    actor.rotation.y=Math.atan2(velocity.x,velocity.z);phase+=dt*9.5;
+  }else phase=0;
+  const base=Math.abs(pos.z)<.83&&Math.abs(pos.x)<3.62?.55+.60*Math.max(0,1-(pos.x/3.6)**2):.47;
+  pos.y=base+.035*Math.abs(Math.sin(phase));
+  for(const [part,rest,rotation,side,arm] of walkers){
+    const swing=Math.sin(phase)*side*arm;part.position.copy(rest);part.quaternion.copy(rotation);
+    part.position.z+=swing*.09;part.position.y+=Math.max(0,swing)*.029;
+  }
+  shade.position.set(pos.x,base+.018,pos.z);aim.lerp(frameLucas(),1-Math.exp(-dt*2.8));
+  camera.position.copy(aim).add(offset);camera.lookAt(aim);
+  canvas.dataset.position=[pos.x,pos.z].map(value=>value.toFixed(2)).join(',');renderer.render(scene,camera);
+}requestAnimationFrame(frame)}start().catch(error=>status.textContent='The world could not open: '+error.message);
