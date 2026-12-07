@@ -17,8 +17,29 @@ const texture = `
   float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float noise(vec2 p){vec2 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(cell),hash(cell+vec2(1,0)),f.x),mix(hash(cell+vec2(0,1)),hash(cell+1.),f.x),f.y);}
   float paper(){return .95+.10*hash(floor(gl_FragCoord.xy))+.035*(noise(gl_FragCoord.xy*vec2(.28,.52))-.5);}
+  vec3 lift(vec3 pigment,float amount){return mix(pigment,vec3(.91,.80,.65),clamp(amount,0.,.52));}
 `;
 
+export function createDaylightPaint(name, tones = [[.2,.3,.33],[.5,.61,.64]]) {
+  const stream = ['Water','Azure','Foam','Current'].includes(name);
+  return new THREE.ShaderMaterial({side:THREE.DoubleSide,
+    uniforms:{ink:{value:new THREE.Color(...tones[0])},wash:{value:new THREE.Color(...tones[1])},seconds:clock},
+    vertexShader:`varying vec3 pos;varying vec3 norm;void main(){vec4 point=modelMatrix*vec4(position,1.);pos=point.xyz;norm=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*point;}`,
+    fragmentShader:`varying vec3 pos;varying vec3 norm;uniform vec3 ink,wash;uniform float seconds;${texture}
+      void main(){vec2 uv=pos.xz+vec2(.35,.83)*pos.y;
+        ${stream ? 'uv.y-=seconds*.29;uv.x+=.055*sin(pos.z*2.8-seconds*.8);' : ''}
+        float large=noise(uv*1.05+.32*noise(uv*5.5));
+        float wet=.62*large+.24*noise(uv*3.7)+.14*noise(uv*14.);
+        float bloom=smoothstep(.39,.47,wet)*(1.-smoothstep(.49,.58,wet));
+        float edge=1.-smoothstep(.008,.04,abs(wet-.415));
+        vec3 pigment=mix(ink,wash,smoothstep(.20,.78,wet));
+        float sun=.76+.24*max(0.,dot(normalize(gl_FrontFacing?norm:-norm),normalize(vec3(-.4,.7,.6))));
+        float fibers=noise(uv*110.);
+        vec3 col=mix(pigment*sun,vec3(.99,.92,.78),.066+.18*bloom+.085*smoothstep(.58,.77,wet)+.04*fibers);
+        gl_FragColor=vec4(col*(1.-.10*edge)*mix(1.,paper(),.44),1.);
+        #include <colorspace_fragment>
+      }`});
+}
 export function createBackdrop() {
   const material = new THREE.ShaderMaterial({depthTest:false,depthWrite:false,
     uniforms:{top:{value:new THREE.Color('#6b637c')},rose:{value:new THREE.Color('#cd968d')},glow:{value:new THREE.Color('#f8cb9a')},
@@ -35,6 +56,9 @@ export function createBackdrop() {
         col=mix(col,mix(distant,rose,.22*cloud),1.-smoothstep(farLine-.021,farLine+.006,p.y));
         col=mix(col,mix(middle,distant,.28*cloud),1.-smoothstep(midLine-.016,midLine+.003,p.y));
         col=mix(col,mix(near,middle,.31*cloud),1.-smoothstep(nearLine-.02,nearLine+.004,p.y));
+        float cloudBank=noise(p*vec2(8.,25.)+cloud*.72);
+        float bloom=smoothstep(.44,.78,cloudBank)*(.12+.14*warm);
+        col=lift(col,bloom+.04);col*=1.-.09*exp(-18.*abs(cloudBank-.45));
         gl_FragColor=vec4(col*paper(),1.);
         #include <colorspace_fragment>
       }`});
@@ -113,6 +137,13 @@ export function createPaint(name) {
           col=mix(col,lit,reflection*(.20+.25*swirl));
           col=mix(col,lit,ribbon*(.20+.54*reflection));
           col=mix(col,ink,shallows*.28);` : ''}
+        vec2 brush=vec2(uv.x+.31*uv.y,uv.y-.21*uv.x);
+        float veil=noise(brush*vec2(.7,1.45)+vec2(field,washEdge)*.83);
+        float tide=1.-smoothstep(.018,.09,abs(veil-.49));
+        float brokenStroke=smoothstep(.57,.85,noise(brush*vec2(4.,27.)+field*2.));
+        float lightPaper=.035+.24*smoothstep(.35,.79,veil)*(.42+.58*lights)+.08*brokenStroke*lights;
+        col=lift(col,lightPaper*${skin ? '.45' : water ? '.7' : '1.'});
+        col=mix(col,ink,tide*(.06+.13*granule)*${skin ? '.35' : '1.'});
         float haze=smoothstep(9.,35.,-loc.z);
         col=mix(col,mist,haze*.73);
         gl_FragColor=vec4(col*mix(1.,paper(),${skin ? '.42' : '.88'}),1.);
