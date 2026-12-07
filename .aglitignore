@@ -5,3 +5,9 @@
 /.env.*
 /private/
 /.DS_Store
+/Unity/Library/
+/Unity/Temp/
+/Unity/Logs/
+/Unity/obj/
+/Unity/UserSettings/
+/Unity/Builds/

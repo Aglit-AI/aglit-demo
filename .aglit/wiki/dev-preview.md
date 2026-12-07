@@ -25,7 +25,7 @@ Start the server from the shared project folder:
 
 ```sh
 npm ci
-npm run dev
+npm run dev:classic
 ```
 
 Open [Local Dev](http://127.0.0.1:5173/dev/). Keep the tab open while saving a change. The server sends updates over a WebSocket as soon as the source changes. Changes to `site/styles.css` and `site/art.js` update in place and preserve Lucas's position. HTML and gameplay changes reload the page and resume saved progress.

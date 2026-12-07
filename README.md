@@ -1,14 +1,18 @@
 # Aglit World
 
-Aglit World is an original side-scrolling platformer featuring Aglit’s Lucas avatar. The game opens directly into an endless run. Collect three sparks and light the beacon to unlock the next crossing. A fall ends that run, and your personal best stays on this browser after restarting. The game runs in the browser with keyboard and touch controls and saves progress to that browser.
+Aglit World opens in **Canal Orchard**, a watercolor village built in Blender and played in your browser. Read the four stanzas under the stars, select **Enter the orchard**, and walk Lucas across the bridge with WASD, arrow keys, or the on-screen controls.
 
-## Play locally
+## Play Canal Orchard
+
+From the repository root, run `npm ci` and `npm run dev`, then open the printed local address. The default game runs in your browser and does not need Unity. To try the optional Unity version, use `npm run dev:unity` with a licensed Unity 2022.3.22f1 editor. For a custom installation, set `UNITY_EDITOR` to the editor executable. The editable village is in `Art/Canal Orchard.blend`. The existing hosted browser and simulator demos remain the classic platformer, not a Unity WebGL build.
+
+## Play the classic browser game locally
 
 Use Node.js 22.12 or newer. From the repository root, start the live development server:
 
 ```sh
 npm ci
-npm run dev
+npm run dev:classic
 ```
 
 Open [Local Dev](http://127.0.0.1:5173/dev/). Styles and artwork update as you save. HTML and gameplay edits reload the page and restore saved progress. Move with the arrow keys or A and D. Jump with Space. On touchscreens, hold a direction and tap **Jump**. Reloading restores the current route and collected sparks.
