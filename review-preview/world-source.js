@@ -1,14 +1,13 @@
 import * as T from 'three';
-import {createBackdrop, createHedgerows, createPaint, advanceRiver, drawLucas} from './sketchbook.js';
+import {createDaylightPaint, advanceRiver, drawLucas} from './sketchbook.js';
+import palette from './paint.json';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 const status=document.querySelector('#state'),canvas=document.querySelector('canvas');
-async function start(){const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));const scene=new T.Scene();scene.add(createBackdrop(),createHedgerows());const camera=new T.OrthographicCamera(-10,10,6,-6,.1,130),aim=new T.Vector3(),offset=new T.Vector3(4.8,2.55,18);function resize(){const aspect=innerWidth/innerHeight;let h=aspect<1?Math.max(4.35,2.9/aspect):Math.max(3.6,6.5/aspect);camera.left=-h*aspect;camera.right=h*aspect;camera.top=h;camera.bottom=-h;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)}resize();addEventListener('resize',resize);
+async function start(){const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));const scene=new T.Scene();scene.background=new T.Color('#f6e8cf');const camera=new T.OrthographicCamera(-10,10,6,-6,.1,130),aim=new T.Vector3(),offset=new T.Vector3(4.8,2.55,18);function resize(){const aspect=innerWidth/innerHeight;let h=aspect<1?Math.max(4.35,2.9/aspect):Math.max(3.6,6.5/aspect);camera.left=-h*aspect;camera.right=h*aspect;camera.top=h;camera.bottom=-h;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)}resize();addEventListener('resize',resize);
 const gltf=await new GLTFLoader().loadAsync('orchard.glb');scene.add(gltf.scene);const actor=new T.Group();actor.position.set(.75,1.14,.05);scene.add(actor);const parts=[],materials=new Map();
-const retiredMarks=new Set(['Azure','Foam','Current']);
-const invisible=new T.MeshBasicMaterial({visible:false});
 function paint(original){
-  if(retiredMarks.has(original.name))return invisible;
-  if(!materials.has(original.name)) materials.set(original.name,createPaint(original.name));
+  if(!materials.has(original.name)) materials.set(original.name,createDaylightPaint(original.name,palette[original.name]));
   return materials.get(original.name);
 }
 gltf.scene.updateMatrixWorld(true);gltf.scene.traverse(obj=>{if(obj.isMesh)obj.material=Array.isArray(obj.material)?obj.material.map(paint):paint(obj.material);if(obj.name.startsWith('Lucas')&&obj.isMesh)parts.push(obj)});const walkers=[];for(const part of parts){actor.attach(part);if(/trouser|boot|sleeve|hand/i.test(part.name))walkers.push([part,part.position.clone(),part.quaternion.clone(),part.position.x<0?-1:1,/sleeve|hand/i.test(part.name)?-1:1]);}if(!parts.length)throw Error('Lucas model was not found');
@@ -34,8 +33,31 @@ for(const button of document.querySelectorAll('[data-dir]')){
 }
 const right=new T.Vector3(offset.z,0,-offset.x).normalize(),forward=new T.Vector3(-offset.x,0,-offset.z).normalize(),velocity=new T.Vector3(),framing=new T.Vector3();
 let previous=performance.now(),phase=0;
-function frameLucas(){return framing.set(pos.x+(innerWidth<innerHeight?.58:1.6),2.53,pos.z-2.15)}
-aim.copy(frameLucas());status.textContent='';canvas.focus({preventScroll:true});
+const up=new T.Vector3(0,1,0), relative=new T.Vector3(), defaultYaw=Math.atan2(offset.x,offset.z);
+function frameLucas(yaw=defaultYaw){framing.set(innerWidth<innerHeight?.58:1.6,0,-2.15).applyAxisAngle(up,yaw-defaultYaw);return framing.set(framing.x+pos.x,2.53,framing.z+pos.z)}
+aim.copy(frameLucas());camera.position.copy(aim).add(offset);
+const orbit=new OrbitControls(camera,canvas);
+orbit.target.copy(aim);orbit.enablePan=false;orbit.minZoom=.8;orbit.maxZoom=2.1;
+orbit.minPolarAngle=.42;orbit.maxPolarAngle=Math.PI/2-.075;orbit.rotateSpeed=.65;
+orbit.mouseButtons.LEFT=T.MOUSE.ROTATE;orbit.mouseButtons.RIGHT=T.MOUSE.ROTATE;
+orbit.update();
+function resetCamera(){aim.copy(frameLucas());orbit.target.copy(aim);camera.position.copy(aim).add(offset);camera.zoom=1;camera.updateProjectionMatrix();orbit.update()}
+const highAngle=new T.Vector3(5.6,13,18);
+function overview(){resetCamera();camera.position.copy(aim).add(highAngle);camera.zoom=.8;camera.updateProjectionMatrix();orbit.update()}
+document.querySelector('#camera-overview').addEventListener('click',overview);
+document.querySelector('#camera-reset').addEventListener('click',resetCamera);
+addEventListener('keydown',event=>{
+  if(document.getElementById('nocturne')?.open||event.ctrlKey||event.metaKey||event.altKey)return;
+  const key=event.key.toLowerCase();
+  if(!['q','e','r','+','=','-'].includes(key))return;
+  event.preventDefault();
+  if(key==='r')resetCamera();
+  else if(key==='q'||key==='e'){
+    relative.copy(camera.position).sub(orbit.target).applyAxisAngle(up,(key==='q'?1:-1)*Math.PI/12);
+    camera.position.copy(orbit.target).add(relative);orbit.update();
+  }else{camera.zoom=T.MathUtils.clamp(camera.zoom*(key==='-'?1/1.12:1.12),orbit.minZoom,orbit.maxZoom);camera.updateProjectionMatrix();}
+});
+status.textContent='';if(!document.getElementById('nocturne')?.open)canvas.focus({preventScroll:true});
 function frame(now){
   requestAnimationFrame(frame);if(document.hidden)return;
   advanceRiver(now*.001);const dt=Math.min(.08,(now-previous)/1000);previous=now;
@@ -44,6 +66,7 @@ function frame(now){
     if(until===Infinity)tapUntil.set(direction,now+130);
     return keys.has(direction)||until>now;
   };
+  const yaw=orbit.getAzimuthalAngle();right.set(Math.cos(yaw),0,-Math.sin(yaw));forward.set(-Math.sin(yaw),0,-Math.cos(yaw));
   velocity.copy(right).multiplyScalar(Number(active('ArrowRight'))-Number(active('ArrowLeft'))).addScaledVector(forward,Number(active('ArrowUp'))-Number(active('ArrowDown')));
   if(velocity.lengthSq()){
     velocity.normalize();const nx=pos.x+velocity.x*dt*3.4,nz=pos.z+velocity.z*dt*3.4;
@@ -56,7 +79,7 @@ function frame(now){
     const swing=Math.sin(phase)*side*arm;part.position.copy(rest);part.quaternion.copy(rotation);
     part.position.z+=swing*.09;part.position.y+=Math.max(0,swing)*.029;
   }
-  shade.position.set(pos.x,base+.018,pos.z);aim.lerp(frameLucas(),1-Math.exp(-dt*2.8));
-  camera.position.copy(aim).add(offset);camera.lookAt(aim);
+  shade.position.set(pos.x,base+.018,pos.z);aim.lerp(frameLucas(yaw),1-Math.exp(-dt*2.8));
+  relative.copy(aim).sub(orbit.target);camera.position.add(relative);orbit.target.copy(aim);orbit.update();
   canvas.dataset.position=[pos.x,pos.z].map(value=>value.toFixed(2)).join(',');renderer.render(scene,camera);
 }requestAnimationFrame(frame)}start().catch(error=>status.textContent='The world could not open: '+error.message);
